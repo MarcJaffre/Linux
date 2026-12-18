@@ -20,6 +20,7 @@ flowchart TD
 
 #### 1 : Le Hook (`kprobes`, `tracepoints`, `uprobes`)
 C'est le capteur. On indique à Tetragon à quelle fonction interne du noyau il doit s'accrocher :
+
 • `sys_execve` : Dès qu'un programme est exécuté.
 
 • `security_file_open` : Dès qu'un fichier est ouvert.
