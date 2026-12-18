@@ -68,7 +68,6 @@ Pour assurer la communication entre les agents Wazuh 5.0, les administrateurs et
 | **9200 / TCP** | Local / Interne | Manager & Dashboard | API REST du **Wazuh Indexer** |
 | **9300–9400 / TCP** | Local / Interne | Nœuds Indexer *(si cluster)* | Communication interne entre nœuds de l'Indexer |
 
-
 <br />
 
 ---------------------------------------------------------------------------------------------------------------------------
@@ -81,10 +80,13 @@ La méthode **Quickstart** permet de déployer automatiquement l'ensemble des co
 Connectez-vous en `root` (ou avec un compte disposant de `sudo`) sur le serveur Linux cible, puis exécutez la commande suivante :
 
 ```bash
-curl -sO https://packages.wazuh.com/production/5.x/installation-assistant/wazuh-install-5.0.0.sh && sudo bash ./wazuh-install-5.0.0.sh -a -id
+clear;
+RELEASE="5.0.0"
+wget -q https://packages.wazuh.com/production/5.x/installation-assistant/wazuh-install-"${RELEASE}".sh -O wazuh-install.sh;
+bash ./wazuh-install.sh -a -id;
 ```
 
-* **`-a` (`--all-in-one`)** : Installe et configure automatiquement le Manager, l'Indexer et le Dashboard sur l'hôte local.
+* **`-a` (`--all-in-one`)**            : Installe et configure automatiquement le Manager, l'Indexer et le Dashboard sur l'hôte local.
 * **`-id` (`--install-dependencies`)** : Installe automatiquement les dépendances système manquantes requises par l'assistant.
 
 > **Cas particulier (FQDN, NAT ou Load Balancer) :** Si vos agents doivent joindre le serveur Wazuh via un nom de domaine ou une adresse IP publique différente de l'IP locale du serveur, ajoutez l'option `-as <ADRESSE>` à la commande :
