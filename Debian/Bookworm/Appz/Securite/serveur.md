@@ -1,9 +1,8 @@
+------------------------------------------------------------------------------------------------------------------------------
 ## <p align='center'> Déploiement du Serveur Central de Sécurité (Wazuh + Velociraptor) </p>
-
-### Déploiement du Serveur Central de Sécurité sous Debian (Wazuh + Velociraptor)
-
-#### 1. Prérequis & Dimensionnement du Socle Debian
-
+------------------------------------------------------------------------------------------------------------------------------
+### I. Déploiement du Serveur Central de Sécurité sous Debian (Wazuh + Velociraptor)
+#### A. Prérequis & Dimensionnement du Socle Debian
 Avant de lancer l'installation, préparer une machine virtuelle ou un serveur physique sous **Debian 12 (Bookworm)** ou **Debian 13 (Trixie)** avec les caractéristiques suivantes :
 
 * **Ressources matérielles** :
@@ -15,7 +14,7 @@ Avant de lancer l'installation, préparer une machine virtuelle ou un serveur ph
   * Résolution locale configurée dans `/etc/hosts` (ex. `192.168.1.50 soc-central.local soc-central`)
   * Synchronisation horaire NTP active (`timedatectl set-ntp true`)
 
-#### Mise à jour initiale et paquets de base
+##### 1. Mise à jour initiale et paquets de base
 
 ```bash
 apt update && apt full-upgrade -y
