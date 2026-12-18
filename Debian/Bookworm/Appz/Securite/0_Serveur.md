@@ -112,6 +112,11 @@ bash ./wazuh-install.sh -a;
 tail -f /var/log/wazuh-install.log
 ```
 
+```bash
+clear;
+grep '^WAZUH_INDEXER_ADMIN_PASSWORD=' /etc/wazuh-indexer/export/credentials.env | cut -d= -f2;
+```
+
 > **Note** : Sur Debian 13 (Trixie) ou une version non encore listée officiellement, ajouter l'option `-i` (`bash ./wazuh-install.sh -a -i`) pour contourner la vérification stricte d'OS.
 
 ### Sécurisation post-installation
