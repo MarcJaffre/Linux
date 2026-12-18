@@ -243,7 +243,16 @@ Adding Admin User Number passe à 1.
 
 ```
 
-https://sl-appz-01.lab.local:8889
+```bash
+clear;
+sed -i 's|bind_address:.*|bind_address: 0.0.0.0|g' server.config.yaml;
+
+/usr/bin/velociraptor --config server.config.yaml config client > client.config.yaml;
+/usr/bin/velociraptor --config server.config.yaml debian server --binary /usr/bin/velociraptor;
+dpkg -i velociraptor-server-0.77.5.amd64.deb
+```
+
+https://sl-appz-01.lab.local:8889 (root: Admindu74@)
 
 
 > **Important** : Conserver précieusement `server.config.yaml` et `client.config.yaml` en lieu sûr. Le fichier `client.config.yaml` sera utilisé pour générer les agents Linux et Windows.
