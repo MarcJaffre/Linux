@@ -84,7 +84,6 @@ clear;
 RELEASE="5.0.0"
 wget -q https://packages.wazuh.com/production/5.x/installation-assistant/wazuh-install-"${RELEASE}".sh -O wazuh-install.sh;
 bash ./wazuh-install.sh -a -id;
-sudo grep '^WAZUH_INDEXER_ADMIN_PASSWORD=' /etc/wazuh-indexer/export/credentials.env | cut -d= -f2-
 ```
 
 * **`-a` (`--all-in-one`)**            : Installe et configure automatiquement le Manager, l'Indexer et le Dashboard sur l'hôte local.
@@ -98,21 +97,17 @@ sudo grep '^WAZUH_INDEXER_ADMIN_PASSWORD=' /etc/wazuh-indexer/export/credentials
 ---
 
 ### 2. Récupérer les identifiants d'administration
-
 À la fin de l'exécution, l'assistant affiche dans le terminal l'URL d'accès ainsi que le mot de passe généré aléatoirement pour le compte `admin` :
 
-```text
-INFO: --- Summary ---
-INFO: You can access the web interface https://<ADRESSE_IP_SERVEUR>:443
-INFO: User: admin (Wazuh dashboard login and Wazuh indexer administrator)
-INFO: Password: <MOT_DE_PASSE_ADMIN>
+```
+grep '^WAZUH_INDEXER_ADMIN_PASSWORD=' /etc/wazuh-indexer/export/credentials.env | cut -d= -f2-
 ```
 
 > **Conseil de sécurité :** Sauvegardez immédiatement ce mot de passe dans un gestionnaire sécurisé.
 
 ### 3. Accéder au Wazuh Dashboard
 
-1. Ouvrez un navigateur web et rendez-vous à l'adresse `https://<ADRESSE_IP_SERVEUR>`.
+1. Ouvrez un navigateur web et rendez-vous à l'adresse `https://<ADRESSE_IP_SERVEUR>:443`.
 2. Acceptez l'avertissement de sécurité lié au certificat auto-signé (ou installez votre propre certificat SSL par la suite).
 3. Connectez-vous avec l'utilisateur **`admin`** et le mot de passe fourni à l'étape précédente.
 4. L'interface vérifie automatiquement l'état de santé des services avant d'afficher le tableau de bord principal.
