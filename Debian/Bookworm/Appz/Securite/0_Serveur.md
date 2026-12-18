@@ -26,8 +26,19 @@ Avant de lancer l'installation, préparer une machine virtuelle ou un serveur ph
 #### 3. Mise à jour initiale et paquets de base
 
 ```bash
-apt update && apt full-upgrade -y
-apt install -y curl wget gnupg apt-transport-https ca-certificates nftables fail2ban chrony sudo
+clear;
+apt update;
+apt full-upgrade -y;
+apt install -y apt-transport-https;
+apt install -y ca-certificates;
+apt install -y chrony;
+apt install -y curl;
+apt install -y fail2ban;
+apt install -y gawk;
+apt install -y gnupg;
+apt install -y nftables;
+apt install -y sudo;
+apt install -y wget;
 ```
 
 <br />
@@ -93,9 +104,10 @@ nft list ruleset
 L'assistant officiel installe et configure automatiquement les certificats TLS internes, **Wazuh Indexer**, **Wazuh Server (Manager)** et **Wazuh Dashboard** sur le même hôte.
 
 ```bash
-mkdir -p /root/wazuh-deploy && cd /root/wazuh-deploy
-curl -sO https://wazuh.com
-bash ./wazuh-install.sh -a
+
+mkdir -p /root/wazuh-deploy && cd /root/wazuh-deploy;
+wget -q https://packages.wazuh.com/production/5.x/installation-assistant/wazuh-install-5.0.0.sh -O wazuh-install.sh;
+bash ./wazuh-install.sh -a;
 ```
 
 > **Note** : Sur Debian 13 (Trixie) ou une version non encore listée officiellement, ajouter l'option `-i` (`bash ./wazuh-install.sh -a -i`) pour contourner la vérification stricte d'OS.
