@@ -61,6 +61,7 @@ Verrouiller immédiatement les flux entrants du serveur central en approche **li
 ### Application de la configuration `nftables`
 
 ```bash
+clear;
 cat << 'EOF' > /etc/nftables.conf
 #!/usr/sbin/nft -f
 flush ruleset
@@ -76,8 +77,8 @@ table inet filter {
         # Administration SSH
         tcp dport 22 accept
 
-        # Wazuh Dashboard & Communication Agents
-        tcp dport { 443, 1514, 1515 } accept
+        # Wazuh Dashboard & Communication Agents (v4 et v5)
+        tcp dport { 443, 1514, 1515, 1517 } accept
 
         # Velociraptor Frontend & Console Web
         tcp dport { 8000, 8889 } accept
@@ -93,8 +94,9 @@ table inet filter {
 }
 EOF
 
-systemctl enable --now nftables
+systemctl restart nftables
 nft list ruleset
+
 ```
 
 ---
