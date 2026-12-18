@@ -23,7 +23,7 @@ apt install -y curl wget gnupg apt-transport-https ca-certificates nftables fail
 
 ---
 
-#### 2. Durcissement Réseau Initial (`nftables`)
+##### 2. Durcissement Réseau Initial (`nftables`)
 
 Verrouiller immédiatement les flux entrants du serveur central en approche **liste blanche (*Default Deny*)**, en n'autorisant que les ports strictement nécessaires à l'administration, à Wazuh et à Velociraptor :
 
@@ -36,7 +36,7 @@ Verrouiller immédiatement les flux entrants du serveur central en approche **li
 | **`8000/tcp`** | Velociraptor Frontend | Communication chiffrée avec les agents DFIR |
 | **`8889/tcp`** | Velociraptor GUI | Interface web d'investigation numérique (à restreindre aux admins) |
 
-#### Application de la configuration `nftables`
+##### 3. Application de la configuration `nftables`
 
 ```bash
 cat << 'EOF' > /etc/nftables.conf
@@ -77,7 +77,7 @@ nft list ruleset
 
 ---
 
-#### 3. Déploiement de Wazuh (All-in-One)
+#### 4. Déploiement de Wazuh (All-in-One)
 
 L'assistant officiel installe et configure automatiquement les certificats TLS internes, **Wazuh Indexer**, **Wazuh Server (Manager)** et **Wazuh Dashboard** sur le même hôte.
 
@@ -89,7 +89,7 @@ bash ./wazuh-install.sh -a
 
 > **Note** : Sur Debian 13 (Trixie) ou une version non encore listée officiellement, ajouter l'option `-i` (`bash ./wazuh-install.sh -a -i`) pour contourner la vérification stricte d'OS.
 
-#### Sécurisation post-installation
+##### 5. Sécurisation post-installation
 1. Sauvegarder immédiatement le mot de passe du compte `admin` généré dans l'archive `/root/wazuh-deploy/wazuh-install-files.tar` dans un coffre-fort chiffré, puis supprimer les fichiers temporaires du serveur.
 2. Désactiver les mises à jour automatiques non maîtrisées de Wazuh pour éviter toute rupture lors d'un `apt upgrade` :
    ```bash
@@ -100,7 +100,7 @@ bash ./wazuh-install.sh -a
 
 ---
 
-#### 4. Déploiement de Velociraptor (Serveur DFIR Natif)
+##### 6. Déploiement de Velociraptor (Serveur DFIR Natif)
 
 Télécharger le binaire officiel Linux, générer la configuration TLS interne et créer un paquet `.deb` natif géré par `systemd`.
 
@@ -129,7 +129,7 @@ systemctl status velociraptor_server
 
 ---
 
-#### 5. Checklist de Validation du Socle Central
+##### 7. Checklist de Validation du Socle Central
 
 * [ ] Pare-feu `nftables` actif au démarrage avec politique `drop` par défaut (`systemctl is-active nftables`).
 * [ ] Synchronisation horaire active (`chronyc tracking`).
