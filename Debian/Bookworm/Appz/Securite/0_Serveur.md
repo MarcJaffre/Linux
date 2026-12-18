@@ -270,3 +270,7 @@ https://sl-appz-01.lab.local:8889 (marc : admin)
 * [ ] Service Velociraptor actif (`systemctl status velociraptor_server`) et console accessible sur `https://<IP_DU_SERVEUR>:8889`.
 * [ ] Fichiers d'installation sensibles (`wazuh-install-files.tar`, `server.config.yaml`) archivés hors du serveur dans un coffre chiffré.
 
+--------------------------------------------
+
+
+sudo -u velociraptor /usr/local/bin/velociraptor --config /etc/velociraptor/server.config.yaml config api_client --name wazuh-api --role api,artifact_writer,investigator /tmp/wazuh_api_client.yaml
