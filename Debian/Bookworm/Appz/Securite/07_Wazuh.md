@@ -91,7 +91,7 @@ bash ./wazuh-install.sh -a -id;
 
 > **Cas particulier (FQDN, NAT ou Load Balancer) :** Si vos agents doivent joindre le serveur Wazuh via un nom de domaine ou une adresse IP publique différente de l'IP locale du serveur, ajoutez l'option `-as <ADRESSE>` à la commande :
 > ```bash
-> sudo bash ./wazuh-install-5.0.0.sh -a -id -as wazuh.mondomaine.local
+> bash ./wazuh-install-5.0.0.sh -a -id -as wazuh.mondomaine.local
 > ```
 
 ---
@@ -116,3 +116,32 @@ grep '^WAZUH_INDEXER_ADMIN_PASSWORD=' /etc/wazuh-indexer/export/credentials.env 
 
 ---------------------------------------------------------------------------------------------------------------------------
 ## III. Superviser le serveur
+### A. Présentation
+On doit créer un groupe dédié à Wazuh pour appliquer des règles qui provoque pas de bouclage analyse.
+
+<img width="749" height="218" alt="image" src="https://github.com/user-attachments/assets/ed1f7dc7-2846-4299-8bf0-98661a324ffc" />
+
+<img width="1511" height="300" alt="image" src="https://github.com/user-attachments/assets/94e4cd5d-7343-4098-ac4e-2ef11cbb7bed" />
+
+<img width="1262" height="414" alt="image" src="https://github.com/user-attachments/assets/2bae6793-53f3-4bd5-a542-6ebb174cfa1b" />
+
+<img width="1521" height="533" alt="image" src="https://github.com/user-attachments/assets/09d86ec6-c662-4143-b568-ef1127ad478c" />
+
+```
+eyJ2ZXIiOjEsImFkciI6IjEyNy4wLjAuMSIsInBpbiI6ImhKMzdCcmFPQ0Z6OWdRMHRZaDBIS1FSSEYxT0ZTamptc2Q2eU1PckFCVEUiLCJrZXkiOiJSQ1BKQkVKQTlpNVJGNXhidVI0VU8ybm1MbmE0d2tfYVZ5WTRLaWkzcVI4In0
+```
+
+<img width="1533" height="495" alt="image" src="https://github.com/user-attachments/assets/259cbc24-a382-4f81-8772-96689ebe9375" />
+
+
+```
+wget -qO /usr/share/keyrings/wazuh.asc https://packages.wazuh.com/key/GPG-KEY-WAZUH && chmod 644 /usr/share/keyrings/wazuh.asc && wget https://packages.wazuh.com/production/5.x/apt/pool/main/w/wazuh-agent/wazuh-agent_5.0.0_amd64.deb && d=$(mktemp -d) && chmod 755 $d && echo "deb [signed-by=/usr/share/keyrings/wazuh.asc] https://packages.wazuh.com/production/5.x/apt stable main" > $d/wazuh.list && echo "Dir::Etc::SourceList \"$d/wazuh.list\"; Dir::Etc::SourceParts \"$d/lists\"; Dir::State::Lists \"$d/lists\"; Dir::Cache \"$d\";" > $d/apt.conf && mkdir -m 755 $d/lists $d/lists/partial && apt-get update -qq -c $d/apt.conf && echo "$(apt-cache -c $d/apt.conf show wazuh-agent | awk -v f=/wazuh-agent_5.0.0_amd64.deb '/^Filename:/{x=substr($2,length($2)-length(f)+1)==f} /^$/{x=0} x&&/^SHA256:/{print $2}')  wazuh-agent_5.0.0_amd64.deb" | sha256sum -c --quiet && rm -rf $d && WAZUH_ENROLLMENT_TOKEN='eyJ2ZXIiOjEsImFkciI6IjEyNy4wLjAuMSIsInBpbiI6ImhKMzdCcmFPQ0Z6OWdRMHRZaDBIS1FSSEYxT0ZTamptc2Q2eU1PckFCVEUiLCJrZXkiOiJSQ1BKQkVKQTlpNVJGNXhidVI0VU8ybm1MbmE0d2tfYVZ5WTRLaWkzcVI4In0' WAZUH_AGENT_GROUP='wazuh' dpkg -i ./wazuh-agent_5.0.0_amd64.deb
+```
+
+```bash
+clear;
+systemctl daemon-reload;
+systemctl enable wazuh-agent;
+systemctl start  wazuh-agent;
+systemctl status wazuh-agent;
+```
