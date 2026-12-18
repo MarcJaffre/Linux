@@ -195,7 +195,6 @@ root@sl-appz-01:~/velociraptor-deploy# /usr/bin/velociraptor config generate -i
 
   By default we use HKLM\SOFTWARE\Velocidex\Velociraptor
                                                               Yes     [No]
-
 -----------------------------------------------------------------------------------------------------------------------------------------------
 
  This section configures the server's network parameters.
@@ -232,7 +231,6 @@ root@sl-appz-01:~/velociraptor-deploy# /usr/bin/velociraptor config generate -i
 
 Adding Admin User Number passe à 1.
 
-
 ----------------------------------------------------------------------
  Let's store the server configuration file.
 
@@ -244,6 +242,8 @@ Adding Admin User Number passe à 1.
 ┃ > /root/velociraptor-deploy/server.config.yaml
 
 ```
+
+https://sl-appz-01.lab.local:8889
 
 
 > **Important** : Conserver précieusement `server.config.yaml` et `client.config.yaml` en lieu sûr. Le fichier `client.config.yaml` sera utilisé pour générer les agents Linux et Windows.
