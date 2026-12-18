@@ -1,10 +1,10 @@
 | Application   | Description |
 |---------------|-------------|
-| Wazuh         |
-| SYSMON        |
-| YARA          |
+| Applocker     |
 | Falco         |
+| SYSMON        |
 | Tetragon      |
 | Velociraptor  |
-| Applocker     |
+| Wazuh         |
 | WDAC          |
+| YARA          |
