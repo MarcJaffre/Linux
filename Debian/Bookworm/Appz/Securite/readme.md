@@ -2,6 +2,7 @@
 |---------------|-------------|
 | Applocker     |
 | Falco         |
+| SeLinux       |
 | SYSMON        |
 | Tetragon      |
 | Velociraptor  |
