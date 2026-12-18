@@ -133,16 +133,14 @@ eyJ2ZXIiOjEsImFkciI6IjEyNy4wLjAuMSIsInBpbiI6ImhKMzdCcmFPQ0Z6OWdRMHRZaDBIS1FSSEYx
 
 <img width="1533" height="495" alt="image" src="https://github.com/user-attachments/assets/259cbc24-a382-4f81-8772-96689ebe9375" />
 
-
-
-<img width="1541" height="384" alt="image" src="https://github.com/user-attachments/assets/c9941e56-af55-417d-b158-bb7456fb33d8" />
-
+<img width="1551" height="353" alt="image" src="https://github.com/user-attachments/assets/463806d5-6557-446e-ae60-c4e1ce03527c" />
 
 
 ```
 wget -qO /usr/share/keyrings/wazuh.asc https://packages.wazuh.com/key/GPG-KEY-WAZUH && chmod 644 /usr/share/keyrings/wazuh.asc && wget https://packages.wazuh.com/production/5.x/apt/pool/main/w/wazuh-agent/wazuh-agent_5.0.0_amd64.deb && d=$(mktemp -d) && chmod 755 $d && echo "deb [signed-by=/usr/share/keyrings/wazuh.asc] https://packages.wazuh.com/production/5.x/apt stable main" > $d/wazuh.list && echo "Dir::Etc::SourceList \"$d/wazuh.list\"; Dir::Etc::SourceParts \"$d/lists\"; Dir::State::Lists \"$d/lists\"; Dir::Cache \"$d\";" > $d/apt.conf && mkdir -m 755 $d/lists $d/lists/partial && apt-get update -qq -c $d/apt.conf && echo "$(apt-cache -c $d/apt.conf show wazuh-agent | awk -v f=/wazuh-agent_5.0.0_amd64.deb '/^Filename:/{x=substr($2,length($2)-length(f)+1)==f} /^$/{x=0} x&&/^SHA256:/{print $2}')  wazuh-agent_5.0.0_amd64.deb" | sha256sum -c --quiet && rm -rf $d && WAZUH_ENROLLMENT_TOKEN='eyJ2ZXIiOjEsImFkciI6IjEyNy4wLjAuMSIsInBpbiI6ImhKMzdCcmFPQ0Z6OWdRMHRZaDBIS1FSSEYxT0ZTamptc2Q2eU1PckFCVEUiLCJrZXkiOiJSQ1BKQkVKQTlpNVJGNXhidVI0VU8ybm1MbmE0d2tfYVZ5WTRLaWkzcVI4In0' WAZUH_AGENT_GROUP='wazuh' dpkg -i ./wazuh-agent_5.0.0_amd64.deb
 ```
 
+<img width="1541" height="384" alt="image" src="https://github.com/user-attachments/assets/c9941e56-af55-417d-b158-bb7456fb33d8" />
 
 ```bash
 clear;
