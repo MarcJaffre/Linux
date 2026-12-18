@@ -9,8 +9,6 @@ Avant de lancer l'installation, préparer une machine virtuelle ou un serveur ph
   * **CPU** : 4 vCPU minimum (8 vCPU recommandés au-delà de 25 agents)
   * **RAM** : 8 Go minimum (16 Go recommandés pour un parc de 50 à 150 machines)
   * **Stockage** : 120 Go SSD minimum (partitionnement LVM recommandé avec séparation de `/var` et options `noexec,nosuid,nodev` sur `/tmp`)
- 
-    <br />
 
 * **Réseau & Système** :
   * Adresse IP statique configurée (ex. `192.168.1.50`)
@@ -33,17 +31,20 @@ apt install -y curl wget gnupg apt-transport-https ca-certificates nftables fail
 Verrouiller immédiatement les flux entrants du serveur central en approche **liste blanche (*Default Deny*)**, en n'autorisant que les ports strictement nécessaires à l'administration, à Wazuh et à Velociraptor :
 
 | Port / Protocole | Service | Usage |
-| :--- | :--- | :--- |
-| **`22/tcp`** | SSH | Administration système (à restreindre idéalement à l'IP d'administration) |
-| **`443/tcp`** | Wazuh Dashboard | Interface web d'administration et de supervision |
-| **`1514/tcp`** | Wazuh Manager | Réception chiffrée des événements des agents |
-| **`1515/tcp`** | Wazuh Authd | Enrôlement automatique sécurisé des nouveaux agents |
-| **`8000/tcp`** | Velociraptor Frontend | Communication chiffrée avec les agents DFIR |
-| **`8889/tcp`** | Velociraptor GUI | Interface web d'investigation numérique (à restreindre aux admins) |
+| -------------- | --------------------- | ------------------------------------------------------------------------- |
+| **`22/tcp`**   | SSH                   | Administration système (à restreindre idéalement à l'IP d'administration) |
+| **`443/tcp`**  | Wazuh Dashboard       | Interface web d'administration et de supervision                          |
+| **`1514/tcp`** | Wazuh Manager         | Réception chiffrée des événements des agents                              |
+| **`1515/tcp`** | Wazuh Authd           | Enrôlement automatique sécurisé des nouveaux agents                       |
+| **`8000/tcp`** | Velociraptor Frontend | Communication chiffrée avec les agents DFIR                               |
+| **`8889/tcp`** | Velociraptor GUI      | Interface web d'investigation numérique (à restreindre aux admins)        |
+
 
 ##### 3. Application de la configuration `nftables`
 
 ```bash
+clear;
+
 cat << 'EOF' > /etc/nftables.conf
 #!/usr/sbin/nft -f
 flush ruleset
