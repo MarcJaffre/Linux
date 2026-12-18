@@ -74,12 +74,13 @@ table inet filter {
         iif "lo" accept
         ct state established,related accept
         icmp type echo-request limit rate 5/second accept
+        ip6 nexthdr icmpv6 accept
 
         # Administration SSH
         tcp dport 22 accept
 
-        # Wazuh Dashboard & Communication Agents (v4 et v5)
-        tcp dport { 443, 1514, 1515, 1517 } accept
+        # Wazuh Dashboard & Agents v5
+        tcp dport { 443, 1517 } accept
 
         # Velociraptor Frontend & Console Web
         tcp dport { 8000, 8889 } accept
