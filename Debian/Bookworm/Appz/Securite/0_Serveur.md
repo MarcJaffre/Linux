@@ -1,50 +1,54 @@
-------------------------------------------------------------------------------------------------------------------------------
-## <p align='center'> Déploiement du Serveur Central de Sécurité (Wazuh + Velociraptor) </p>
-------------------------------------------------------------------------------------------------------------------------------
-### I. Déploiement du Serveur Central de Sécurité sous Debian (Wazuh + Velociraptor)
-#### A. Prérequis & Dimensionnement du Socle Debian
-Avant de lancer l'installation, préparer une machine virtuelle ou un serveur physique sous **Debian 12 (Bookworm)** ou **Debian 13 (Trixie)** avec les caractéristiques suivantes :
+-----------------------------------------------------------------------------------------------------------------
+## <p align='center'> Déploiement du Serveur Central de Sécurité  (Wazuh + Velociraptor) </p>
+-----------------------------------------------------------------------------------------------------------------
+## I. Serveur Linux
+### A. Prérequis & Dimensionnement du Socle Debian
 
-* **Ressources matérielles** :
-  * **CPU** : 4 vCPU minimum (8 vCPU recommandés au-delà de 25 agents)
-  * **RAM** : 8 Go minimum (16 Go recommandés pour un parc de 50 à 150 machines)
-  * **Stockage** : 120 Go SSD minimum (partitionnement LVM recommandé avec séparation de `/var` et options `noexec,nosuid,nodev` sur `/tmp`)
+Avant de lancer l'installation, préparer une machine virtuelle ou un serveur physique sous **Debian 12 (Bookworm)** ou **Debian 13 (Trixie)** selon les spécifications suivantes :
 
-* **Réseau & Système** :
-  * Adresse IP statique configurée (ex. `192.168.1.50`)
-  * Résolution locale configurée dans `/etc/hosts` (ex. `192.168.1.50 soc-central.local soc-central`)
-  * Synchronisation horaire NTP active (`timedatectl set-ntp true`)
+#### 1. Ressources matérielles
 
-    <br />
+| Composant    | Config. minimale (< 25 agents) | Config. recommandée (50-150 agents) | Bonnes pratiques d'architecture                                                                             |
+| ------------ | ------------------------------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **CPU**      | **4 vCPU**                     | **8 vCPU**                          | Privilégier des cœurs dédiés pour l'indexation temps réel (Wazuh Indexer).                                  |
+| **RAM**      | **8 Go**                       | **16 Go**                           | Allouer environ 50 % de la RAM disponible au tas JVM de Wazuh Indexer.                                      |
+| **Stockage** | **120 Go SSD**                 | **250 Go+ NVMe / SSD**              | Partitionnement **LVM** avec séparation de `/var` (logs/index) et options `noexec,nosuid,nodev` sur `/tmp`. |
 
-##### 1. Mise à jour initiale et paquets de base
+#### 2. Réseau & Système
+
+| Paramètre                   | Valeur / Configuration attendue                                 | Exemple / Commande de référence                         |
+| --------------------------- | --------------------------------------------------------------- | ------------------------------------------------------- |
+| **Système d'exploitation**  | Debian 12 (Bookworm) ou Debian 13 (Trixie) minimal              | Installation sans interface graphique (SSH uniquement)  |
+| **Adressage IP**            | Adresse IPv4 statique dédiée                                    | `192.168.1.50/24`                                       |
+| **Résolution locale**       | Nom d'hôte FQDN déclaré dans `/etc/hosts`                       | `192.168.1.50 soc-central.local soc-central`            |
+| **Synchronisation horaire** | Service NTP actif et synchronisé (critique pour la corrélation) | `timedatectl set-ntp true`                              |
+
+#### 3. Mise à jour initiale et paquets de base
 
 ```bash
 apt update && apt full-upgrade -y
 apt install -y curl wget gnupg apt-transport-https ca-certificates nftables fail2ban chrony sudo
 ```
 
+
 ---
 
-##### 2. Durcissement Réseau Initial (`nftables`)
+## 2. Durcissement Réseau Initial (`nftables`)
 
 Verrouiller immédiatement les flux entrants du serveur central en approche **liste blanche (*Default Deny*)**, en n'autorisant que les ports strictement nécessaires à l'administration, à Wazuh et à Velociraptor :
 
 | Port / Protocole | Service | Usage |
-| -------------- | --------------------- | ------------------------------------------------------------------------- |
-| **`22/tcp`**   | SSH                   | Administration système (à restreindre idéalement à l'IP d'administration) |
-| **`443/tcp`**  | Wazuh Dashboard       | Interface web d'administration et de supervision                          |
-| **`1514/tcp`** | Wazuh Manager         | Réception chiffrée des événements des agents                              |
-| **`1515/tcp`** | Wazuh Authd           | Enrôlement automatique sécurisé des nouveaux agents                       |
-| **`8000/tcp`** | Velociraptor Frontend | Communication chiffrée avec les agents DFIR                               |
-| **`8889/tcp`** | Velociraptor GUI      | Interface web d'investigation numérique (à restreindre aux admins)        |
+| :--- | :--- | :--- |
+| **`22/tcp`** | SSH | Administration système (à restreindre idéalement à l'IP d'administration) |
+| **`443/tcp`** | Wazuh Dashboard | Interface web d'administration et de supervision |
+| **`1514/tcp`** | Wazuh Manager | Réception chiffrée des événements des agents |
+| **`1515/tcp`** | Wazuh Authd | Enrôlement automatique sécurisé des nouveaux agents |
+| **`8000/tcp`** | Velociraptor Frontend | Communication chiffrée avec les agents DFIR |
+| **`8889/tcp`** | Velociraptor GUI | Interface web d'investigation numérique (à restreindre aux admins) |
 
-
-##### 3. Application de la configuration `nftables`
+### Application de la configuration `nftables`
 
 ```bash
-clear;
-
 cat << 'EOF' > /etc/nftables.conf
 #!/usr/sbin/nft -f
 flush ruleset
@@ -83,7 +87,7 @@ nft list ruleset
 
 ---
 
-#### 4. Déploiement de Wazuh (All-in-One)
+## 3. Déploiement de Wazuh (All-in-One)
 
 L'assistant officiel installe et configure automatiquement les certificats TLS internes, **Wazuh Indexer**, **Wazuh Server (Manager)** et **Wazuh Dashboard** sur le même hôte.
 
@@ -95,7 +99,7 @@ bash ./wazuh-install.sh -a
 
 > **Note** : Sur Debian 13 (Trixie) ou une version non encore listée officiellement, ajouter l'option `-i` (`bash ./wazuh-install.sh -a -i`) pour contourner la vérification stricte d'OS.
 
-##### 5. Sécurisation post-installation
+### Sécurisation post-installation
 1. Sauvegarder immédiatement le mot de passe du compte `admin` généré dans l'archive `/root/wazuh-deploy/wazuh-install-files.tar` dans un coffre-fort chiffré, puis supprimer les fichiers temporaires du serveur.
 2. Désactiver les mises à jour automatiques non maîtrisées de Wazuh pour éviter toute rupture lors d'un `apt upgrade` :
    ```bash
@@ -106,7 +110,7 @@ bash ./wazuh-install.sh -a
 
 ---
 
-##### 6. Déploiement de Velociraptor (Serveur DFIR Natif)
+## 4. Déploiement de Velociraptor (Serveur DFIR Natif)
 
 Télécharger le binaire officiel Linux, générer la configuration TLS interne et créer un paquet `.deb` natif géré par `systemd`.
 
@@ -135,7 +139,7 @@ systemctl status velociraptor_server
 
 ---
 
-##### 7. Checklist de Validation du Socle Central
+## 5. Checklist de Validation du Socle Central
 
 * [ ] Pare-feu `nftables` actif au démarrage avec politique `drop` par défaut (`systemctl is-active nftables`).
 * [ ] Synchronisation horaire active (`chronyc tracking`).
@@ -143,3 +147,4 @@ systemctl status velociraptor_server
 * [ ] Console web Wazuh accessible en HTTPS sur `https://<IP_DU_SERVEUR>:443`.
 * [ ] Service Velociraptor actif (`systemctl status velociraptor_server`) et console accessible sur `https://<IP_DU_SERVEUR>:8889`.
 * [ ] Fichiers d'installation sensibles (`wazuh-install-files.tar`, `server.config.yaml`) archivés hors du serveur dans un coffre chiffré.
+
