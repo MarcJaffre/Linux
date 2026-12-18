@@ -27,8 +27,8 @@ Cette architecture répond à un impératif de **souveraineté numérique, de ma
 |   |  - Orchestration Active Response  |   |                                   |   |
 |   +-----------------+-----------------+   +-----------------+-----------------+   |
 +---------------------|---------------------------------------|---------------------+
-
-                      | Flux chiffrés internes (TLS)          |
+                      |                                       |
+                      |     Flux chiffrés internes (TLS)      |
         +-------------+---------------------------------------+-------------+
 
         |                                                                   |
