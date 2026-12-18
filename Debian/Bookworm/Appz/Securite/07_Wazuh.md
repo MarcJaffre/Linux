@@ -111,3 +111,8 @@ grep '^WAZUH_INDEXER_ADMIN_PASSWORD=' /etc/wazuh-indexer/export/credentials.env 
 2. Acceptez l'avertissement de sécurité lié au certificat auto-signé (ou installez votre propre certificat SSL par la suite).
 3. Connectez-vous avec l'utilisateur **`admin`** et le mot de passe fourni à l'étape précédente.
 4. L'interface vérifie automatiquement l'état de santé des services avant d'afficher le tableau de bord principal.
+
+<br />
+
+---------------------------------------------------------------------------------------------------------------------------
+## III. Superviser le serveur
