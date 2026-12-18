@@ -67,3 +67,49 @@ Pour assurer la communication entre les agents Wazuh 5.0, les administrateurs et
 | **1516 / TCP** | Entrant | Nœuds Workers *(si cluster)* | Communication interne entre nœuds du Manager |
 | **9200 / TCP** | Local / Interne | Manager & Dashboard | API REST du **Wazuh Indexer** |
 | **9300–9400 / TCP** | Local / Interne | Nœuds Indexer *(si cluster)* | Communication interne entre nœuds de l'Indexer |
+
+
+<br />
+
+---------------------------------------------------------------------------------------------------------------------------
+## III. Installation du serveur central Wazuh 5.0 (Quickstart)
+
+La méthode **Quickstart** permet de déployer automatiquement l'ensemble des composants centraux (**Wazuh Indexer**, **Wazuh Manager** et **Wazuh Dashboard**) sur un seul serveur en une dizaine de minutes via l'assistant d'installation officiel.
+
+### 1. Lancer le script d'installation tout-en-un
+
+Connectez-vous en `root` (ou avec un compte disposant de `sudo`) sur le serveur Linux cible, puis exécutez la commande suivante :
+
+```bash
+curl -sO https://packages.wazuh.com/production/5.x/installation-assistant/wazuh-install-5.0.0.sh && sudo bash ./wazuh-install-5.0.0.sh -a -id
+```
+
+* **`-a` (`--all-in-one`)** : Installe et configure automatiquement le Manager, l'Indexer et le Dashboard sur l'hôte local.
+* **`-id` (`--install-dependencies`)** : Installe automatiquement les dépendances système manquantes requises par l'assistant.
+
+> **Cas particulier (FQDN, NAT ou Load Balancer) :** Si vos agents doivent joindre le serveur Wazuh via un nom de domaine ou une adresse IP publique différente de l'IP locale du serveur, ajoutez l'option `-as <ADRESSE>` à la commande :
+> ```bash
+> sudo bash ./wazuh-install-5.0.0.sh -a -id -as wazuh.mondomaine.local
+> ```
+
+---
+
+### 2. Récupérer les identifiants d'administration
+
+À la fin de l'exécution, l'assistant affiche dans le terminal l'URL d'accès ainsi que le mot de passe généré aléatoirement pour le compte `admin` :
+
+```text
+INFO: --- Summary ---
+INFO: You can access the web interface https://<ADRESSE_IP_SERVEUR>:443
+INFO: User: admin (Wazuh dashboard login and Wazuh indexer administrator)
+INFO: Password: <MOT_DE_PASSE_ADMIN>
+```
+
+> **Conseil de sécurité :** Sauvegardez immédiatement ce mot de passe dans un gestionnaire sécurisé.
+
+### 3. Accéder au Wazuh Dashboard
+
+1. Ouvrez un navigateur web et rendez-vous à l'adresse `https://<ADRESSE_IP_SERVEUR>`.
+2. Acceptez l'avertissement de sécurité lié au certificat auto-signé (ou installez votre propre certificat SSL par la suite).
+3. Connectez-vous avec l'utilisateur **`admin`** et le mot de passe fourni à l'étape précédente.
+4. L'interface vérifie automatiquement l'état de santé des services avant d'afficher le tableau de bord principal.
