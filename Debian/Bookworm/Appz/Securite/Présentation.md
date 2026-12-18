@@ -1,10 +1,10 @@
-# <p align='center'> Architecture EDR / XDR Souveraine & Open-Source (Sans Cloud ni Abonnement) </p>
+## <p align='center'> Architecture EDR / XDR Souveraine & Open-Source (Sans Cloud ni Abonnement) </p>
 
-## 1. Philosophie & Objectifs d'Architecture
+### 1. Philosophie & Objectifs d'Architecture
 
 Cette architecture répond à un impératif de **souveraineté numérique, de maîtrise des coûts et d'auditabilité totale**. Contrairement aux solutions EDR commerciales hébergées dans des clouds propriétaires (soumises aux lois extraterritoriales et aux licences récurrentes), ce modèle repose exclusivement sur des **briques open-source et natives auto-hébergées (*On-Premise*)**.
 
-### Principes directeurs
+#### Principes directeurs
 * **Zéro dépendance Cloud**                        : Aucune télémétrie, aucun hash de fichier ni aucun journal système ne quitte le périmètre interne.
 * **Défense en profondeur (*Defense in Depth*)**   : Combinaison de contrôles préventifs au niveau du noyau (liste blanche applicative, confinement MAC, eBPF) et de détection/réaction comportementale en temps réel.
 * **Centralisation & Réponse automatisée**         : Un moteur central unique sous Linux corrèle les événements multi-OS (Linux et Windows) et orchestre le confinement réseau en cas d'alerte critique.
@@ -12,7 +12,7 @@ Cette architecture répond à un impératif de **souveraineté numérique, de ma
 
 ---
 
-## 2. Vue d'Ensemble de l'Architecture
+### 2. Vue d'Ensemble de l'Architecture
 
 ```text
 +-----------------------------------------------------------------------------------+
@@ -47,16 +47,16 @@ Cette architecture répond à un impératif de **souveraineté numérique, de ma
 
 ---
 
-## 3. Détail des Briques Techniques
+### 3. Détail des Briques Techniques
 
-### A. Cerveau Central & Investigation (Hébergé sur Linux / RHEL)
+#### A. Cerveau Central & Investigation (Hébergé sur Linux / RHEL)
 
 | Composant | Rôle exact | Fonctionnement souverain |
 | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | **Wazuh** *(Manager, Indexer, Dashboard)* | Cœur SIEM / XDR : collecte des journaux, corrélation des alertes, audit de conformité (CIS, ANSSI, NIS2), détection de CVE et déclenchement des ripostes (*Active Response*). | Auto-hébergé sur serveur Linux durci. Base de vulnérabilités mise à jour localement.                        |
 | **Velociraptor** *(Serveur DFIR)*         | Investigation numérique approfondie et réponse à incident : interrogation en temps réel de la mémoire vive, des processus et des artefacts disque sur l'ensemble du parc.     | Binaire unique Go auto-hébergé avec certificats TLS internes. Activé à la demande lors d'alertes critiques. |
 
-### B. Couche de Protection des Serveurs Linux
+#### B. Couche de Protection des Serveurs Linux
 
 | Composant | Niveau d'action | Rôle dans la défense |
 | :--- | :--- | :--- |
@@ -66,7 +66,7 @@ Cette architecture répond à un impératif de **souveraineté numérique, de ma
 | **ClamAV + YARA** | Espace utilisateur | Analyse antivirus par signatures locales (`freshclam`) et détection de malwares/webshells par règles `.yar` déclenchées par le FIM Wazuh. |
 | **firewalld / nftables** | Réseau | Filtrage strict en liste blanche et isolation automatique d'IP ou de conteneurs via l'*Active Response* Wazuh. |
 
-### C. Couche de Protection des Postes & Serveurs Windows
+#### C. Couche de Protection des Postes & Serveurs Windows
 
 | Composant | Niveau d'action | Rôle dans la défense |
 | :--- | :--- | :--- |
@@ -77,7 +77,7 @@ Cette architecture répond à un impératif de **souveraineté numérique, de ma
 
 ---
 
-## 4. Comparatif : Architecture Souveraine vs EDR Commercial Cloud
+### 4. Comparatif : Architecture Souveraine vs EDR Commercial Cloud
 
 | Critère | Architecture Souveraine (Wazuh + eBPF/WDAC) | EDR Commercial Cloud (ex. SentinelOne) |
 | :--- | :--- | :--- |
@@ -89,7 +89,7 @@ Cette architecture répond à un impératif de **souveraineté numérique, de ma
 
 ---
 
-## 5. Méthodologie de Déploiement sur un Parc
+### 5. Méthodologie de Déploiement sur un Parc
 
 1. **Déploiement du socle central** : Installation du serveur **Wazuh** et du serveur **Velociraptor** sur une VM Linux durcie (SELinux *Enforcing*, chiffrement LUKS, pare-feu strict).
 2. **Phase d'observation (Mode Audit — 2 à 4 semaines)** : Déploiement des agents Wazuh, de **Sysmon** (Windows) et de **Tetragon/Falco** (Linux), ainsi que activation de **WDAC/AppLocker en mode Audit** afin de cartographier les usages légitimes sans bloquer la production.
