@@ -1,4 +1,10 @@
 --------------------------------------------------------------------------------------------------------------
-# <p align='center'> Configuration du module Wazuh </p>
+# <p align='center'> Configuration du module Wazuh Server </p>
 --------------------------------------------------------------------------------------------------------------
-## I. 
+## I. Serveur
+```
+<localfile>
+  <log_format>json</log_format>
+  <location>/var/log/tetragon/tetragon.log</location>
+</localfile>
+```
