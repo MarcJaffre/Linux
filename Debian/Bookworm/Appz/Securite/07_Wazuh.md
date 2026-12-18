@@ -149,3 +149,5 @@ systemctl enable wazuh-agent;
 systemctl start  wazuh-agent;
 systemctl status wazuh-agent;
 ```
+
+<img width="1577" height="514" alt="image" src="https://github.com/user-attachments/assets/1e7c642b-12b2-46b2-afa1-0b3dc312c216" />
