@@ -39,7 +39,7 @@ On choisit l'événement système à écouter : (/sys/kernel/debug/tracing/avail
 * `tcp_connect` : Dès qu'une connexion réseau sort vers Internet.
 
 #### 2. La Cible (`args`) — *Quelle information lire ?*
-On dit à Tetragon quelle donnée récupérer dans l'événement :
+On dit à Tetragon quelle donnée récupérer dans l'événement : (/sys/kernel/debug/tracing/available_events)
 * *Exemple :* Récupérer le chemin du fichier ouvert (`type: "file"`) ou le nom de la commande lancée (`type: "string"`) à l'index `0`.
 
 #### 3. La Condition (`selectors`) — *Est-ce suspect ?*
