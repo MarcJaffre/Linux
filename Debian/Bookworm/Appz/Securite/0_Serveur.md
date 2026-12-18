@@ -8,11 +8,11 @@ Avant de lancer l'installation, préparer une machine virtuelle ou un serveur ph
 
 #### 1. Ressources matérielles
 
-| Composant    | Config. minimale (< 25 agents) | Config. recommandée (50-150 agents) | Bonnes pratiques d'architecture                                                                             |
-| ------------ | ------------------------------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **CPU**      | **4 vCPU**                     | **8 vCPU**                          | Privilégier des cœurs dédiés pour l'indexation temps réel (Wazuh Indexer).                                  |
-| **RAM**      | **8 Go**                       | **16 Go**                           | Allouer environ 50 % de la RAM disponible au tas JVM de Wazuh Indexer.                                      |
-| **Stockage** | **120 Go SSD**                 | **250 Go+ NVMe / SSD**              | Partitionnement **LVM** avec séparation de `/var` (logs/index) et options `noexec,nosuid,nodev` sur `/tmp`. |
+| Composant    | Moins de 25 agents | Entre 50-150 agents)   | Bonnes pratiques d'architecture                                                                             |
+| ------------ | ------------------ | ---------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **CPU**      | **4 vCPU**         | **8 vCPU**             | Privilégier des cœurs dédiés pour l'indexation temps réel (Wazuh Indexer).                                  |
+| **RAM**      | **8 Go**           | **16 Go**              | Allouer environ 50 % de la RAM disponible au tas JVM de Wazuh Indexer.                                      |
+| **Stockage** | **120 Go SSD**     | **250 Go+ NVMe / SSD** | Partitionnement **LVM** avec séparation de `/var` (logs/index) et options `noexec,nosuid,nodev` sur `/tmp`. |
 
 #### 2. Réseau & Système
 
@@ -30,6 +30,7 @@ apt update && apt full-upgrade -y
 apt install -y curl wget gnupg apt-transport-https ca-certificates nftables fail2ban chrony sudo
 ```
 
+<br />
 
 ---
 
@@ -38,13 +39,13 @@ apt install -y curl wget gnupg apt-transport-https ca-certificates nftables fail
 Verrouiller immédiatement les flux entrants du serveur central en approche **liste blanche (*Default Deny*)**, en n'autorisant que les ports strictement nécessaires à l'administration, à Wazuh et à Velociraptor :
 
 | Port / Protocole | Service | Usage |
-| :--- | :--- | :--- |
-| **`22/tcp`** | SSH | Administration système (à restreindre idéalement à l'IP d'administration) |
-| **`443/tcp`** | Wazuh Dashboard | Interface web d'administration et de supervision |
-| **`1514/tcp`** | Wazuh Manager | Réception chiffrée des événements des agents |
-| **`1515/tcp`** | Wazuh Authd | Enrôlement automatique sécurisé des nouveaux agents |
-| **`8000/tcp`** | Velociraptor Frontend | Communication chiffrée avec les agents DFIR |
-| **`8889/tcp`** | Velociraptor GUI | Interface web d'investigation numérique (à restreindre aux admins) |
+| ---------------- | --------------------- | -------------------------------------------------------------------------- |
+| **`22/tcp`**     | SSH                   | Administration système (à restreindre idéalement à l'IP d'administration)  |
+| **`443/tcp`**    | Wazuh Dashboard       | Interface web d'administration et de supervision                           |
+| **`1514/tcp`**   | Wazuh Manager         | Réception chiffrée des événements des agents                               |
+| **`1515/tcp`**   | Wazuh Authd           | Enrôlement automatique sécurisé des nouveaux agents                        |
+| **`8000/tcp`**   | Velociraptor Frontend | Communication chiffrée avec les agents DFIR                                |
+| **`8889/tcp`**   | Velociraptor GUI      | Interface web d'investigation numérique (à restreindre aux admins)         |
 
 ### Application de la configuration `nftables`
 
