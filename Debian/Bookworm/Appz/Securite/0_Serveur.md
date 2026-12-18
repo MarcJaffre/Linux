@@ -8,7 +8,7 @@ Avant de lancer l'installation, préparer une machine virtuelle ou un serveur ph
 
 #### 1. Ressources matérielles
 
-| Composant    | Moins de 25 agents | Entre 50-150 agents)   | Bonnes pratiques d'architecture                                                                             |
+| Composant    | Moins de 25 agents | Entre 50-150 agents    | Bonnes pratiques d'architecture                                                                             |
 | ------------ | ------------------ | ---------------------- | ----------------------------------------------------------------------------------------------------------- |
 | **CPU**      | **4 vCPU**         | **8 vCPU**             | Privilégier des cœurs dédiés pour l'indexation temps réel (Wazuh Indexer).                                  |
 | **RAM**      | **8 Go**           | **16 Go**              | Allouer environ 50 % de la RAM disponible au tas JVM de Wazuh Indexer.                                      |
