@@ -36,6 +36,7 @@ apt install -y curl;
 apt install -y fail2ban;
 apt install -y gawk;
 apt install -y gnupg;
+apt install -y libc6 libc6-dev;
 apt install -y nftables;
 apt install -y sudo;
 apt install -y wget;
@@ -137,16 +138,25 @@ grep '^WAZUH_INDEXER_ADMIN_PASSWORD=' /etc/wazuh-indexer/export/credentials.env 
 Télécharger le binaire officiel Linux, générer la configuration TLS interne et créer un paquet `.deb` natif géré par `systemd`.
 
 ```bash
+clear;
 mkdir -p /root/velociraptor-deploy && cd /root/velociraptor-deploy
 
-# Télécharger la dernière release officielle Linux amd64 depuis GitHub Velocidex
-# (Adapter le numéro de version selon la dernière release disponible)
-wget -O velociraptor https://github.com
-chmod +x velociraptor
+# Télécharger la version linux-amd64-sumo-musl
+wget -q https://github.com/Velocidex/velociraptor/releases/download/v0.77.5/velociraptor-v0.77.5-linux-amd64-sumo-musl.gz
+
+# Extraire
+gunzip velociraptor-v0.77.5-linux-amd64-sumo-musl.gz;
+
+# Bin
+mv velociraptor-v0.77.5-linux-amd64-sumo-musl /usr/bin/velociraptor
+chmod +x /usr/bin/velociraptor 
 
 # Générer interactivement server.config.yaml et client.config.yaml
 # Choix recommandés : Linux -> Self-Signed SSL -> IP/DNS du serveur -> GUI port 8889 -> Frontend port 8000 -> Créer un utilisateur admin
-./velociraptor config generate -i
+/usr/bin/velociraptor config generate -i
+
+
+
 
 # Construire et installer le paquet Debian officiel (crée le service systemd et l'utilisateur dédié)
 ./velociraptor debian server --config ./server.config.yaml
@@ -156,6 +166,40 @@ dpkg -i velociraptor_server_*.deb
 systemctl enable --now velociraptor_server
 systemctl status velociraptor_server
 ```
+
+```
+root@sl-appz-01:~/velociraptor-deploy# /usr/bin/velociraptor config generate -i
+
+ The datastore directory is where Velociraptor will store all files.
+
+┃ Path to the datastore directory.
+┃ The datastore directory is where Velociraptor will store all files.
+┃ This should be located on a partitian large enough to contain all data you are likely to collect.
+┃ Make sure there is sufficient disk space available!
+┃ > /opt/velociraptor
+
+  Path to the logs directory.
+  Velociraptor will write logs to this directory. By default it resides within the datastore directory but you can place it anywhere.
+  > logs
+
+  Internal PKI Certificate Expiration
+  By default internal certificates are issued for 1 year.
+
+  If you expect this deployment to exist past one year you might
+  consider extending the default validation.
+     1 Year
+     2 Years
+     10 Years
+
+  Use registry for client writeback?
+  Traditionally Velociraptor uses files to store client state on all operating systems.
+
+  You can instead use the registry on Windows. NOTE: It is your responsibility to ensure the registry keys used are properly secured!
+
+  By default we use HKLM\SOFTWARE\Velocidex\Velociraptor
+                                                              Yes     No
+```
+
 
 > **Important** : Conserver précieusement `server.config.yaml` et `client.config.yaml` en lieu sûr. Le fichier `client.config.yaml` sera utilisé pour générer les agents Linux et Windows.
 
