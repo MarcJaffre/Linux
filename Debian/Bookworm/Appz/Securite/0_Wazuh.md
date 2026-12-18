@@ -84,6 +84,7 @@ clear;
 RELEASE="5.0.0"
 wget -q https://packages.wazuh.com/production/5.x/installation-assistant/wazuh-install-"${RELEASE}".sh -O wazuh-install.sh;
 bash ./wazuh-install.sh -a -id;
+sudo grep '^WAZUH_INDEXER_ADMIN_PASSWORD=' /etc/wazuh-indexer/export/credentials.env | cut -d= -f2-
 ```
 
 * **`-a` (`--all-in-one`)**            : Installe et configure automatiquement le Manager, l'Indexer et le Dashboard sur l'hôte local.
