@@ -21,7 +21,9 @@ flowchart TD
 #### 1 : Le Hook (`kprobes`, `tracepoints`, `uprobes`)
 C'est le capteur. On indique à Tetragon à quelle fonction interne du noyau il doit s'accrocher :
 • `sys_execve` : Dès qu'un programme est exécuté.
+
 • `security_file_open` : Dès qu'un fichier est ouvert.
+
 • `tcp_connect` : Dès qu'une connexion réseau sortante est initiée.
 
 
@@ -35,6 +37,7 @@ Par défaut, des milliers d'événements se produisent chaque seconde. Les séle
 #### 4 : Les Actions (`matchActions`)
 Si toutes les conditions d'un sélecteur sont réunies :
 • Sans `matchActions` (Mode Observation)   : Tetragon génère simplement un log JSON dans `/var/log/tetragon/tetragon.log` (idéal pour Wazuh).
+
 • Avec `action: Sigkill` (Mode Prévention) : Le noyau tue immédiatement le processus coupable et génère un log JSON indiquant que l'action a été bloquée.
 
 <br />
@@ -43,6 +46,7 @@ Si toutes les conditions d'un sélecteur sont réunies :
 
 Même sans fichier YAML dans `tetragon.tp.d/`, Tetragon possède un comportement de base intégré :
 • Il trace automatiquement le cycle de vie de tous les processus (`process_exec` au démarrage d'un programme, et `process_exit` à sa fermeture).
+
 • Il enrichit chaque événement avec le contexte complet : PID, PPID (processus parent), utilisateur (UID), binaire exécuté, arguments de la commande, et même le nom du conteneur/Pod si Kubernetes est utilisé.
 
 #### D. Exemple concret décortiqué pour votre doc
