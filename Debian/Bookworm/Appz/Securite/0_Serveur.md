@@ -104,10 +104,12 @@ nft list ruleset
 L'assistant officiel installe et configure automatiquement les certificats TLS internes, **Wazuh Indexer**, **Wazuh Server (Manager)** et **Wazuh Dashboard** sur le même hôte.
 
 ```bash
-
+clear;
 mkdir -p /root/wazuh-deploy && cd /root/wazuh-deploy;
 wget -q https://packages.wazuh.com/production/5.x/installation-assistant/wazuh-install-5.0.0.sh -O wazuh-install.sh;
 bash ./wazuh-install.sh -a;
+
+tail -f /var/log/wazuh-install.log
 ```
 
 > **Note** : Sur Debian 13 (Trixie) ou une version non encore listée officiellement, ajouter l'option `-i` (`bash ./wazuh-install.sh -a -i`) pour contourner la vérification stricte d'OS.
