@@ -155,9 +155,6 @@ chmod +x /usr/bin/velociraptor
 # Choix recommandés : Linux -> Self-Signed SSL -> IP/DNS du serveur -> GUI port 8889 -> Frontend port 8000 -> Créer un utilisateur admin
 /usr/bin/velociraptor config generate -i
 
-
-
-
 # Construire et installer le paquet Debian officiel (crée le service systemd et l'utilisateur dédié)
 ./velociraptor debian server --config ./server.config.yaml
 dpkg -i velociraptor_server_*.deb
@@ -176,11 +173,11 @@ root@sl-appz-01:~/velociraptor-deploy# /usr/bin/velociraptor config generate -i
 ┃ The datastore directory is where Velociraptor will store all files.
 ┃ This should be located on a partitian large enough to contain all data you are likely to collect.
 ┃ Make sure there is sufficient disk space available!
-┃ > /opt/velociraptor
+┃ > [/opt/velociraptor]
 
   Path to the logs directory.
   Velociraptor will write logs to this directory. By default it resides within the datastore directory but you can place it anywhere.
-  > logs
+  > [logs]
 
   Internal PKI Certificate Expiration
   By default internal certificates are issued for 1 year.
@@ -189,7 +186,7 @@ root@sl-appz-01:~/velociraptor-deploy# /usr/bin/velociraptor config generate -i
   consider extending the default validation.
      1 Year
      2 Years
-     10 Years
+     [10 Years]
 
   Use registry for client writeback?
   Traditionally Velociraptor uses files to store client state on all operating systems.
@@ -197,7 +194,55 @@ root@sl-appz-01:~/velociraptor-deploy# /usr/bin/velociraptor config generate -i
   You can instead use the registry on Windows. NOTE: It is your responsibility to ensure the registry keys used are properly secured!
 
   By default we use HKLM\SOFTWARE\Velocidex\Velociraptor
-                                                              Yes     No
+                                                              Yes     [No]
+
+-----------------------------------------------------------------------------------------------------------------------------------------------
+
+ This section configures the server's network parameters.
+
+  What is the public DNS name of the Master Frontend?
+  Clients will connect to the Frontend using this public name.
+  > [sl-appz-01.lab.local]
+
+  DNS Type
+  In order for the server to be reachable from the internet, you must have DNS configured.
+     [None - Configure DNS manually]
+     NOIP
+     CloudFlare
+
+  Would you like to try the new experimental websocket comms?
+  Websocket is a bidirectional low latency communication protocol supported by
+  most modern proxies and load balancers. This method is more efficient and
+  portable than plain HTTP. Be sure to test this in your environment.
+                                  Yes     [No]
+
+┃ Enter the frontend port to listen on.
+┃ > 8000
+
+  Enter the port for the GUI to listen on.
+  > 8889
+ Adding Admin User Number 0
+ Enter an empty username or Ctrl-C to stop
+
+┃ Username
+┃ > [root]
+
+  Password
+  > [Admindu74@]
+
+Adding Admin User Number passe à 1.
+
+
+----------------------------------------------------------------------
+ Let's store the server configuration file.
+
+ You will need this file to build the server deb package using: velociraptor --config server.config.yaml debian server
+ You can derive the client configuration file                 : velociraptor --config server.config.yaml config client > client.config.yaml
+
+┃ Name of file to write
+┃ New File will be created
+┃ > /root/velociraptor-deploy/server.config.yaml
+
 ```
 
 
