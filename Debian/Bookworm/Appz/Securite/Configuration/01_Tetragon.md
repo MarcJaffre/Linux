@@ -32,7 +32,8 @@ flowchart TD
 ```
 
 #### 1. Le Capteur (`kprobes`) — *Quoi surveiller ?*
-On choisit l'événement système à écouter :
+On choisit l'événement système à écouter : (/sys/kernel/debug/tracing/available_filter_functions)
+
 * `sys_execve` : Dès qu'un programme est lancé.
 * `security_file_open` : Dès qu'un fichier est ouvert.
 * `tcp_connect` : Dès qu'une connexion réseau sort vers Internet.
