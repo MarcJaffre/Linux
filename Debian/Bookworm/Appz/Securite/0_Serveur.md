@@ -135,40 +135,42 @@ grep '^WAZUH_INDEXER_ADMIN_PASSWORD=' /etc/wazuh-indexer/export/credentials.env 
 ---
 
 ## 4. Déploiement de Velociraptor (Serveur DFIR Natif)
-
-Télécharger le binaire officiel Linux, générer la configuration TLS interne et créer un paquet `.deb` natif géré par `systemd`.
+Télécharger le binaire officiel Linux, générer la configuration TLS interne et créer un paquet `.deb` natif géré par `systemd`. Le FQDN est `sl-appz-01.lab.local`
 
 ```bash
 clear;
 mkdir -p /root/velociraptor-deploy && cd /root/velociraptor-deploy
 
 # Télécharger la version linux-amd64-sumo-musl
-wget -q https://github.com/Velocidex/velociraptor/releases/download/v0.77.5/velociraptor-v0.77.5-linux-amd64-sumo-musl.gz
+wget -q https://github.com/Velocidex/velociraptor/releases/download/v0.77.4/velociraptor-v0.77.4-linux-amd64-sumo-musl.gz
 
 # Extraire
-gunzip velociraptor-v0.77.5-linux-amd64-sumo-musl.gz;
+gunzip velociraptor-v0.77.4-linux-amd64-sumo-musl.gz;
+
+# Rename
+mv velociraptor-v0.77.4-linux-amd64-sumo-musl velociraptor
 
 # Bin
-mv velociraptor-v0.77.5-linux-amd64-sumo-musl /usr/bin/velociraptor
-chmod +x /usr/bin/velociraptor 
+chmod +x velociraptor
+
 
 # Générer interactivement server.config.yaml et client.config.yaml
 # Choix recommandés : Linux -> Self-Signed SSL -> IP/DNS du serveur -> GUI port 8889 -> Frontend port 8000 -> Créer un utilisateur admin
-/usr/bin/velociraptor config generate -i
+./velociraptor config generate -i
 
 # Construire et installer le paquet Debian officiel (crée le service systemd et l'utilisateur dédié)
 ./velociraptor debian server --config ./server.config.yaml
-dpkg -i velociraptor_server_*.deb
+dpkg -i velociraptor-server-0.77.4.amd64.deb
 
 # Vérifier l'état du service
-systemctl enable --now velociraptor_server
-systemctl status velociraptor_server
+systemctl enable --now velociraptor_server;
+systemctl status velociraptor_server;
 ```
 
-```
-root@sl-appz-01:~/velociraptor-deploy# /usr/bin/velociraptor config generate -i
 
- The datastore directory is where Velociraptor will store all files.
+
+```bash
+The datastore directory is where Velociraptor will store all files.
 
 ┃ Path to the datastore directory.
 ┃ The datastore directory is where Velociraptor will store all files.
@@ -225,10 +227,10 @@ root@sl-appz-01:~/velociraptor-deploy# /usr/bin/velociraptor config generate -i
  Enter an empty username or Ctrl-C to stop
 
 ┃ Username
-┃ > [root]
+┃ > [marc]
 
   Password
-  > [Admindu74@]
+  > [admin]
 
 Adding Admin User Number passe à 1.
 
@@ -240,7 +242,7 @@ Adding Admin User Number passe à 1.
 
 ┃ Name of file to write
 ┃ New File will be created
-┃ > /root/velociraptor-deploy/server.config.yaml
+┃ > ./velociraptor-deploy/server.config.yaml
 
 ```
 
@@ -248,13 +250,12 @@ Adding Admin User Number passe à 1.
 clear;
 sed -i 's|bind_address:.*|bind_address: 0.0.0.0|g' server.config.yaml;
 
-/usr/bin/velociraptor --config server.config.yaml config client > client.config.yaml;
-/usr/bin/velociraptor --config server.config.yaml debian server --binary /usr/bin/velociraptor;
-dpkg -i velociraptor-server-0.77.5.amd64.deb
+./velociraptor --config server.config.yaml config client > client.config.yaml;
+./velociraptor --config server.config.yaml debian server --binary ./velociraptor;
+dpkg -i velociraptor-server-0.77.4.amd64.deb
 ```
 
-https://sl-appz-01.lab.local:8889 (root: Admindu74@)
-
+https://sl-appz-01.lab.local:8889 (marc : admin)
 
 > **Important** : Conserver précieusement `server.config.yaml` et `client.config.yaml` en lieu sûr. Le fichier `client.config.yaml` sera utilisé pour générer les agents Linux et Windows.
 
