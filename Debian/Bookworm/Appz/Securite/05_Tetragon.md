@@ -28,31 +28,36 @@ Avant d'installer Tetragon, vérifiez les points suivants sur l'hôte cible :
 Récupérez la dernière archive officielle depuis GitHub (exemple avec la version `v1.8.0` pour `amd64`) et lancez le script d'installation :
 
 ```bash
+clear;
 # Définir la version cible
 TETRAGON_VERSION="v1.8.0"
 
 # Télécharger l'archive
-curl -LO "https://github.com{TETRAGON_VERSION}/tetragon-${TETRAGON_VERSION}-amd64.tar.gz"
+wget -q https://github.com/cilium/tetragon/releases/download/${TETRAGON_VERSION}/tetragon-${TETRAGON_VERSION}-amd64.tar.gz -O /tmp/tetragon-${TETRAGON_VERSION}-amd64.tar.gz;
 
 # Extraire et installer
-tar -xvf "tetragon-${TETRAGON_VERSION}-amd64.tar.gz"
-cd "tetragon-${TETRAGON_VERSION}-amd64/"
-sudo ./install.sh
+tar -xvf "/tmp/tetragon-${TETRAGON_VERSION}-amd64.tar.gz" -C "/tmp";
+cd "/tmp/tetragon-${TETRAGON_VERSION}-amd64/";
+bash ./install.sh;
 ```
+
+`Tetragon installed successfully!`
+
 
 ### Étape 2 : Vérification du service
 L'installeur configure automatiquement le service `systemd`. Vérifiez qu'il est actif :
 
 ```bash
-sudo systemctl enable --now tetragon
-sudo systemctl status tetragon
+clear;
+systemctl enable --now tetragon;
+systemctl status       tetragon;
 ```
 
 ### Étape 3 : Test de fonctionnement
 Par défaut, Tetragon surveille déjà l'exécution des processus. Utilisez la CLI `tetra` pour vérifier le flux en temps réel :
 
 ```bash
-sudo tetra getevents -o compact
+tetra getevents -o compact
 ```
 *(Ouvrez un second terminal et tapez une commande comme `ls` ou `whoami` pour voir l'événement apparaître instantanément).*
 
