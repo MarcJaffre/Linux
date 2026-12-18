@@ -1,3 +1,9 @@
-Wazuh + SYSMON + YARA
-
-Applocker + WDAC
+| Application | Description |
+| Wazuh 
+| SYSMON 
+| YARA
+| Falco
+| Tetragon
+| Velociraptor
+| Applocker
+| WDAC
