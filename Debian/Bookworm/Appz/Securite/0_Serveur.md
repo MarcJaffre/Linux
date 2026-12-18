@@ -9,10 +9,15 @@ Avant de lancer l'installation, préparer une machine virtuelle ou un serveur ph
   * **CPU** : 4 vCPU minimum (8 vCPU recommandés au-delà de 25 agents)
   * **RAM** : 8 Go minimum (16 Go recommandés pour un parc de 50 à 150 machines)
   * **Stockage** : 120 Go SSD minimum (partitionnement LVM recommandé avec séparation de `/var` et options `noexec,nosuid,nodev` sur `/tmp`)
+ 
+    <br />
+
 * **Réseau & Système** :
   * Adresse IP statique configurée (ex. `192.168.1.50`)
   * Résolution locale configurée dans `/etc/hosts` (ex. `192.168.1.50 soc-central.local soc-central`)
   * Synchronisation horaire NTP active (`timedatectl set-ntp true`)
+
+    <br />
 
 ##### 1. Mise à jour initiale et paquets de base
 
