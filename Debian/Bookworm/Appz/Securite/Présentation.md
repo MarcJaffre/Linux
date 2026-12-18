@@ -1,4 +1,6 @@
-# Architecture EDR / XDR Souveraine & Open-Source (Sans Cloud ni Abonnement)
+<p align='center'>
+  # Architecture EDR / XDR Souveraine & Open-Source (Sans Cloud ni Abonnement)
+</p>
 
 ## 1. Philosophie & Objectifs d'Architecture
 
