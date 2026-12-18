@@ -33,6 +33,7 @@ Une fonction du noyau manipule des paramètres (des index `0`, `1`, `2`...). On 
 
 #### 3 : Les Sélecteurs (`selectors`) — Le cœur de la logique
 Par défaut, des milliers d'événements se produisent chaque seconde. Les sélecteurs servent à filtrer le bruit pour ne garder que ce qui nous intéresse, en combinant des conditions (`matchBinaries`, `matchArgs`, `matchNamespaces`, etc.) :
+
 • Exemple logique : "Si le fichier ouvert commence par `/etc/shadow` (matchArgs) ET que le binaire qui demande l'ouverture n'est pas `/usr/bin/passwd` (`matchBinaries` avec l'opérateur `NotIn`)..."
 
 #### 4 : Les Actions (`matchActions`)
@@ -46,12 +47,14 @@ Si toutes les conditions d'un sélecteur sont réunies :
 #### B. Ce que Tetragon fait "par défaut" (Sans aucune règle)
 
 Même sans fichier YAML dans `tetragon.tp.d/`, Tetragon possède un comportement de base intégré :
+
 • Il trace automatiquement le cycle de vie de tous les processus (`process_exec` au démarrage d'un programme, et `process_exit` à sa fermeture).
 
 • Il enrichit chaque événement avec le contexte complet : PID, PPID (processus parent), utilisateur (UID), binaire exécuté, arguments de la commande, et même le nom du conteneur/Pod si Kubernetes est utilisé.
 
 #### D. Exemple concret décortiqué pour votre doc
 Voici comment traduire une règle métier en `TracingPolicy` pour illustrer votre documentation :
+
 • Objectif : Empêcher un serveur web (nginx ou php-fpm) de lancer un interpréteur de commandes (`bash`, `sh`), signe classique d'une attaque par Webshell.
 ```yaml
 apiVersion: cilium.io/v1alpha1
