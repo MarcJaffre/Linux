@@ -1,6 +1,38 @@
 # Architecture Réseau : Tunnel L2TP et Redirection NAT (MikroTik ↔ OPNsense)
 
-## 1. Topologie et Adressage IP
+## 1. Schéma de l'Architecture
+
+```text
+                       +-----------------------+
+
+                       |   Routeur Physique    |
+                       |   192.168.0.1 / 24    |
+                       +-----------+-----------+
+                                   |
+                         Réseau 192.168.0.0/24
+               +-------------------+-------------------+
+
+               |                                       |
+               v                                       v
++------------------------------+        +------------------------------+
+
+|          MIKROTIK            |        |           OPNSENSE           |
+|       (Serveur L2TP)         |        |        (Client L2TP)         |
+|                              |        |                              |
+|  WAN 1 : 192.168.0.5         |        |  WAN   : 192.168.0.4         |
+|  WAN 2 : 192.168.0.6 (NAT) --+---+    |                              |
+|                              |   |    |                              |
+|  Tunnel L2TP : 10.10.10.1    |===|====|==> Tunnel L2TP : 10.10.10.2  |
++------------------------------+   |    +------------------------------+
+                                   |                   ^
+                                   +-------------------+
+                                     Redirection NAT 1:1
+                                  (192.168.0.6 -> 10.10.10.2)
+```
+
+---
+
+## 2. Topologie et Adressage IP
 
 | Équipement       | Rôle                          | Interface WAN                             | IP Tunnel L2TP |
 | :--------------- | :---------------------------- | :---------------------------------------- | :------------- |
@@ -10,92 +42,76 @@
 
 ---
 
-## 2. Configuration du Tunnel L2TP
+## 3. Configuration MikroTik (Serveur L2TP - `192.168.0.5`)
 
-### A. Sur MikroTik (Serveur L2TP - `192.168.0.5`)
+### A. Paramétrage du Serveur L2TP
 
-1. **Profil PPP (`PPP > Profiles`) :**
-   * **Name :** `profil-opnsense`
-   * **Local Address :** `10.10.10.1`
-   * **Remote Address :** `10.10.10.2`
+| Menu MikroTik                     | Paramètre       | Valeur            |
+| :-------------------------------- | :-------------- | :---------------- |
+| **PPP > Profiles**                | Name            | `profil-opnsense` |
+|                                   | Local Address   | `10.10.10.1`      |
+|                                   | Remote Address  | `10.10.10.2`      |
+| **PPP > Secrets**                 | Name            | `opnsense`        |
+|                                   | Password        | `motdepasse`      |
+|                                   | Service         | `l2tp`            |
+|                                   | Profile         | `profil-opnsense` |
+| **PPP > Interface > L2TP Server** | Enabled         | `Coché`           |
+|                                   | Default Profile | `profil-opnsense` |
+|                                   | Use IPsec       | `no`              |
 
-2. **Utilisateur (`PPP > Secrets`) :**
-   * **Name :** `opnsense`
-   * **Password :** `motdepasse`
-   * **Service :** `l2tp`
-   * **Profile :** `profil-opnsense`
+### B. Règles Pare-feu (`IP > Firewall > Filter Rules`)
 
-3. **Serveur L2TP (`PPP > Interface > L2TP Server`) :**
-   * **Enabled :** Coché
-   * **Default Profile :** `profil-opnsense`
-   * **Use IPsec :** `no`
+> ⚠️ **Position :** Placer ces règles tout en haut de la liste (avant toute règle `drop`).
 
-4. **Règles Pare-feu (`IP > Firewall > Filter Rules`) :**
-   > ⚠️ **Ordre d'exécution :** Les règles sont lues de haut en bas. Ces deux règles doivent impérativement être placées **tout en haut de la liste** (avant toute règle `drop` bloquant le trafic WAN).
-
-   * **Règle 1 : Autoriser l'établissement du tunnel L2TP**
-     * *Rôle :* Permet à OPNsense (`192.168.0.4`) de joindre le service serveur L2TP du MikroTik via son interface WAN.
-     * **Onglet General :**
-       * **Chain :** `input` *(trafic destiné directement au routeur MikroTik)*
-       * **Src. Address :** `192.168.0.4` *(limite l'accès uniquement au WAN d'OPNsense)*
-       * **Protocol :** `17 (udp)` *(protocole de transport utilisé par L2TP)*
-       * **Dst. Port :** `1701` *(port standard du serveur L2TP)*
-     * **Onglet Action :**
-       * **Action :** `accept`
-
-   * **Règle 2 : Autoriser le ping (ICMP) à l'intérieur du tunnel**
-     * *Rôle :* Permet à OPNsense (`10.10.10.2`) de pinger l'interface virtuelle du MikroTik (`10.10.10.1`) une fois le tunnel monté.
-     * **Onglet General :**
-       * **Chain :** `input` *(trafic destiné directement au routeur MikroTik)*
-       * **Src. Address :** `10.10.10.2` *(IP virtuelle attribuée à OPNsense dans le tunnel)*
-       * **Protocol :** `1 (icmp)` *(protocole utilisé pour les requêtes ping)*
-     * **Onglet Action :**
-       * **Action :** `accept`
+| Ordre | Rôle                        | Chain     | Src. Address  | Dst. Address | Protocol   | Dst. Port | Action   |
+| :---- | :-------------------------- | :-------- | :------------ | :----------- | :--------- | :-------- | :------- |
+| **1** | Autoriser le tunnel L2TP    | `input`   | `192.168.0.4` | -            | `17 (udp)` | `1701`    | `accept` |
+| **2** | Autoriser le ping (Tunnel)  | `input`   | `10.10.10.2`  | -            | `1 (icmp)` | -         | `accept` |
+| **3** | Autoriser le transit NAT    | `forward` | -             | `10.10.10.2` | -          | -         | `accept` |
 
 ---
 
-### B. Sur OPNsense (Client L2TP - `192.168.0.4`)
+## 4. Configuration OPNsense (Client L2TP - `192.168.0.4`)
 
-1. **Connexion Point-à-Point (`Interfaces > Point-to-Point > Devices`) :**
-   * **Link Type :** `L2TP`
-   * **Link interface(s) :** Interface `WAN` (`192.168.0.4`)
-   * **Username :** `opnsense`
-   * **Password :** `motdepasse`
-   * **Gateway :** `192.168.0.5`
+### A. Connexion et Interface
 
-2. **Assignation (`Interfaces > Assignments`) :**
-   * Assigner `l2tp0` → Renommer en `TUNNEL_PPP`
-   * Cocher **Enable Interface**
-   * Décocher **Block private networks**
+| Menu OPNsense                         | Paramètre              | Valeur                    |
+| :------------------------------------ | :--------------------- | :------------------------ |
+| **Interfaces > Point-to-Point**       | Link Type              | `L2TP`                    |
+|                                       | Link interface(s)      | `WAN` (`192.168.0.4`)     |
+|                                       | Username               | `opnsense`                |
+|                                       | Password               | `motdepasse`              |
+|                                       | Gateway                | `192.168.0.5`             |
+| **Interfaces > Assignments / TUNNEL** | Device / Description   | `l2tp0` → `TUNNEL_PPP`    |
+|                                       | Enable Interface       | `Coché`                   |
+|                                       | Block private networks | `Décoché`                 |
 
-3. **Règle Pare-feu (`Firewall > Rules > TUNNEL_PPP`) :**
-   * **Action :** `Pass` | **Protocol :** `Any` | **Source :** `Any` | **Destination :** `Any`
+### B. Règle Pare-feu (`Firewall > Rules > TUNNEL_PPP`)
+
+| Action | Interface    | Protocol | Source | Destination | Description                  |
+| :----- | :----------- | :------- | :----- | :---------- | :--------------------------- |
+| `Pass` | `TUNNEL_PPP` | `Any`    | `Any`  | `Any`       | Autoriser le trafic L2TP/NAT |
 
 ---
 
-## 3. Redirection d'une IP WAN MikroTik vers `10.10.10.2`
+## 5. Redirection IP WAN MikroTik vers `10.10.10.2`
 
-### A. Ajout de l'IP WAN secondaire (`IP > Addresses`)
-* **Address :** `192.168.0.6/24`
-* **Interface :** Interface `WAN`
+### A. Ajout de l'IP WAN Secondaire (`IP > Addresses`)
+
+| Address          | Network       | Interface |
+| :--------------- | :------------ | :-------- |
+| `192.168.0.6/24` | `192.168.0.0` | `WAN`     |
 
 ### B. Règles NAT (`IP > Firewall > NAT`)
-1. **Destination NAT (Entrant) :**
-   * **Chain :** `dstnat`
-   * **Dst. Address :** `192.168.0.6`
-   * **Action :** `dst-nat` → **To Addresses :** `10.10.10.2`
 
-2. **Source NAT (Retour asymétrique) :**
-   * **Chain :** `srcnat`
-   * **Dst. Address :** `10.10.10.2`
-   * **Action :** `masquerade`
-
-### C. Règle de Transit (`IP > Firewall > Filter Rules`)
-* **Chain :** `forward` | **Dst. Address :** `10.10.10.2` | **Action :** `accept` *(placée avant les règles Drop)*
+| Rôle                        | Chain    | Dst. Address  | Action       | To Addresses |
+| :-------------------------- | :------- | :------------ | :----------- | :----------- |
+| Redirection WAN → OPNsense  | `dstnat` | `192.168.0.6` | `dst-nat`    | `10.10.10.2` |
+| Correction routage retour   | `srcnat` | `10.10.10.2`  | `masquerade` | -            |
 
 ---
 
-## 4. Commandes de Vérification (RouterOS)
+## 6. Commandes de Vérification (RouterOS)
 
 ```routeros
 # Vérifier les sessions L2TP actives
