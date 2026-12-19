@@ -2,6 +2,7 @@
 | --- |---------------|-------------|
 | 01  | Applocker     |
 | 02  | Falco         |
+| 0X  | OPNSense      |
 | 03  | SeLinux       |
 | 0X  | Suricata      |
 | 04  | SYSMON        |
