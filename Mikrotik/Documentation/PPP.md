@@ -61,13 +61,21 @@
 
 ### B. Règles Pare-feu (`IP > Firewall > Filter Rules`)
 
-> ⚠️ **Position :** Placer ces règles tout en haut de la liste (avant toute règle `drop`).
+> ⚠️ **Logique de lecture :** MikroTik lit les règles de haut en bas et s'arrête à la première correspondance. Ces règles doivent être placées **tout en haut** (avant la règle finale `drop` par défaut).
 
-| Ordre | Rôle                        | Chain     | Src. Address  | Dst. Address | Protocol   | Dst. Port | Action   |
-| :---- | :-------------------------- | :-------- | :------------ | :----------- | :--------- | :-------- | :------- |
-| **1** | Autoriser le tunnel L2TP    | `input`   | `192.168.0.4` | -            | `17 (udp)` | `1701`    | `accept` |
-| **2** | Autoriser le ping (Tunnel)  | `input`   | `10.10.10.2`  | -            | `1 (icmp)` | -         | `accept` |
-| **3** | Autoriser le transit NAT    | `forward` | -             | `10.10.10.2` | -          | -         | `accept` |
+| Ordre | Rôle                       | Chain     | Src. Address  | Dst. Address | Protocol   | Dst. Port | Action   |
+| :---- | :------------------------- | :-------- | :------------ | :----------- | :--------- | :-------- | :------- |
+| **1** | Autoriser le tunnel L2TP   | `input`   | `192.168.0.4` | -            | `17 (udp)` | `1701`    | `accept` |
+| **2** | Autoriser le ping (Tunnel) | `input`   | `10.10.10.2`  | -            | `1 (icmp)` | -         | `accept` |
+| **3** | Autoriser le transit NAT   | `forward` | -             | `10.10.10.2` | -          | -         | `accept` |
+
+#### Détail logique et compréhension des règles
+
+| Règle | Phase / Flux                      | Chain     | Pourquoi cette `Chain` ?                                                                  | Pourquoi ces filtres ?                                                                       | Comportement attendu                                                         |
+| :---- | :-------------------------------- | :-------- | :---------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
+| **1** | **Montée du tunnel L2TP**         | `input`   | Le paquet cible le service L2TP hébergé directement sur le MikroTik.                      | `17 (udp)` + port `1701` = transport L2TP ; `192.168.0.4` = restreint à l'IP WAN d'OPNsense. | Autorise la négociation et l'ouverture du tunnel depuis OPNsense.             |
+| **2** | **Ping dans le tunnel**           | `input`   | Le ping vise l'IP virtuelle `10.10.10.1`, qui appartient au MikroTik.                    | `1 (icmp)` = protocole ping ; `10.10.10.2` = limite aux requêtes venant d'OPNsense.          | Permet à OPNsense de pinger `10.10.10.1` à travers l'interface L2TP.         |
+| **3** | **Transit après redirection NAT** | `forward` | Le `dstnat` réécrit la destination en `10.10.10.2` (OPNsense) : le flux traverse le MikroTik. | `Dst. Address: 10.10.10.2` cible le trafic déjà traduit vers l'équipement aval.             | Laisse passer vers OPNsense les flux entrants redirigés depuis `192.168.0.6`. |
 
 ---
 
@@ -75,16 +83,16 @@
 
 ### A. Connexion et Interface
 
-| Menu OPNsense                         | Paramètre              | Valeur                    |
-| :------------------------------------ | :--------------------- | :------------------------ |
-| **Interfaces > Point-to-Point**       | Link Type              | `L2TP`                    |
-|                                       | Link interface(s)      | `WAN` (`192.168.0.4`)     |
-|                                       | Username               | `opnsense`                |
-|                                       | Password               | `motdepasse`              |
-|                                       | Gateway                | `192.168.0.5`             |
-| **Interfaces > Assignments / TUNNEL** | Device / Description   | `l2tp0` → `TUNNEL_PPP`    |
-|                                       | Enable Interface       | `Coché`                   |
-|                                       | Block private networks | `Décoché`                 |
+| Menu OPNsense                         | Paramètre              | Valeur                 |
+| :------------------------------------ | :--------------------- | :--------------------- |
+| **Interfaces > Point-to-Point**       | Link Type              | `L2TP`                 |
+|                                       | Link interface(s)      | `WAN` (`192.168.0.4`)  |
+|                                       | Username               | `opnsense`             |
+|                                       | Password               | `motdepasse`           |
+|                                       | Gateway                | `192.168.0.5`          |
+| **Interfaces > Assignments / TUNNEL** | Device / Description   | `l2tp0` → `TUNNEL_PPP` |
+|                                       | Enable Interface       | `Coché`                |
+|                                       | Block private networks | `Décoché`              |
 
 ### B. Règle Pare-feu (`Firewall > Rules > TUNNEL_PPP`)
 
@@ -104,10 +112,10 @@
 
 ### B. Règles NAT (`IP > Firewall > NAT`)
 
-| Rôle                        | Chain    | Dst. Address  | Action       | To Addresses |
-| :-------------------------- | :------- | :------------ | :----------- | :----------- |
-| Redirection WAN → OPNsense  | `dstnat` | `192.168.0.6` | `dst-nat`    | `10.10.10.2` |
-| Correction routage retour   | `srcnat` | `10.10.10.2`  | `masquerade` | -            |
+| Rôle                       | Chain    | Dst. Address  | Action       | To Addresses | Logique                                                                                   |
+| :------------------------- | :------- | :------------ | :----------- | :----------- | :---------------------------------------------------------------------------------------- |
+| Redirection WAN → OPNsense | `dstnat` | `192.168.0.6` | `dst-nat`    | `10.10.10.2` | Traduit l'IP de destination `192.168.0.6` vers l'IP du tunnel OPNsense (`10.10.10.2`).    |
+| Correction routage retour  | `srcnat` | `10.10.10.2`  | `masquerade` | -            | Masque l'IP source avec `10.10.10.1` pour forcer OPNsense à répondre via le tunnel L2TP.  |
 
 ---
 
