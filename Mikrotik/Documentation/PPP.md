@@ -1,4 +1,7 @@
-# Architecture Multi-WAN L2TP : IP Publique OPNsense derrière MikroTik (`bridge` unique)
+-------------------------------------------------------------------------------------------
+# <p align='center'> Multi-WAN L2TP : IP Publique OPNsense derrière MikroTik </p>
+-------------------------------------------------------------------------------------------
+
 
 ## 1. Schéma d'Architecture (Mermaid)
 
