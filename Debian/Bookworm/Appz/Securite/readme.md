@@ -24,6 +24,7 @@
 
 | ID   | Application | Description                                                                                                                                                                                 |
 | :--- | :---------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0X   | CrowdSec    | Moteur de sécurité collaboratif et open source (IPS comportemental) qui analyse les journaux pour bloquer les attaques en temps réel et partage les IP malveillantes avec sa communauté. |
 | XX   | Fail2Ban    | Outil léger, open source et qui surveille les journaux (SSH, web, mail) et bannit automatiquement via le pare-feu les adresses IP effectuant des tentatives de force brute.                 |
 | 0X   | OPNSense    | Système d'exploitation open source basé sur FreeBSD faisant office de pare-feu complet, routeur et plateforme réseau (intégrant NAT, VPN, IDS/IPS).                                         |
 | XX   | Snort       | Système historique et gratuit de détection et prévention d'intrusions réseau (IDS/IPS) analysant les paquets en temps réel à l'aide de règles personnalisables.                             |
