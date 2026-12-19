@@ -1,3 +1,23 @@
+## 0. Glossaire des termes de cybersécurité
+| Terme / Acronyme | Signification complète | Définition simple |
+| :--- | :--- | :--- |
+| **DFIR** | *Digital Forensics and Incident Response* | Discipline regroupant l'investigation numérique (recherche de preuves après une attaque) et la réponse à incident (contenir et nettoyer l'attaque). |
+| **eBPF** | *Extended Berkeley Packet Filter* | Technologie moderne du noyau Linux permettant d'exécuter des programmes de surveillance et de sécurité très rapides sans modifier le noyau lui-même. |
+| **Hardening** | Durcissement système | Ensemble des actions visant à réduire la surface d'attaque d'un système (suppression des services inutiles, restriction des droits, configuration sécurisée). |
+| **HIDS** | *Host-based Intrusion Detection System* | Système de détection d'intrusion installé directement sur une machine (poste ou serveur) pour surveiller ses fichiers, processus et journaux internes. |
+| **IDS / IPS** | *Intrusion Detection / Prevention System* | **IDS** : analyse le trafic réseau pour détecter et alerter en cas d'attaque.<br>**IPS** : bloque activement le trafic malveillant en temps réel. |
+| **IoC** | *Indicator of Compromise* | Preuve technique laissée par une attaque (adresse IP malveillante, nom de domaine, signature d'un fichier virus, clé de registre modifiée). |
+| **MAC** | *Mandatory Access Control* | Contrôle d'accès obligatoire : politique de sécurité stricte où le système (et non l'utilisateur) décide quels processus ont le droit d'accéder à quels fichiers. |
+| **NAT** | *Network Address Translation* | Mécanisme permettant de traduire des adresses IP privées (réseau local) vers une adresse IP publique (Internet). |
+| **Rootkit** | Outil de dissimulation | Logiciel malveillant conçu pour cacher la présence d'un pirate ou d'un virus sur un système en prenant le contrôle au niveau le plus profond (noyau). |
+| **Runtime Security** | Sécurité à l'exécution | Surveillance en temps réel du comportement d'une application ou d'un conteneur pendant qu'il fonctionne, afin de bloquer toute action anormale. |
+| **SIEM** | *Security Information and Event Management* | Plateforme centrale qui collecte, stocke et corrèle les journaux (*logs*) de tous les équipements pour détecter les attaques et générer des alertes. |
+| **Threat Hunting** | Chasse aux menaces | Recherche proactive et manuelle de pirates ou de menaces cachées dans le réseau ou les journaux, avant même qu'une alerte automatique ne se déclenche. |
+| **Threat Intelligence** | Renseignement sur les menaces | Collecte et analyse d'informations sur les méthodes, outils et infrastructures des cybercriminels afin d'anticiper et bloquer leurs attaques. |
+| **VPN** | *Virtual Private Network* | Réseau privé virtuel créant un tunnel chiffré et sécurisé entre deux appareils ou réseaux à travers Internet. |
+| **XDR** | *Extended Detection and Response* | Évolution du SIEM/EDR qui croise les données des postes, du réseau et des serveurs pour détecter des attaques complexes et automatiser la réponse. |
+
+
 ### 1. Sécurité Réseau, Pare-feu & IDS/IPS
 
 | ID | Application | Description |
