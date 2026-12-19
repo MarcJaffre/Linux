@@ -88,8 +88,8 @@ flowchart TD
 | :------------------------ | :-------------------------- |
 | **IPv4 Configuration**    | `Static IPv4`               |
 | **IPv4 Address**          | `192.168.0.4/24`            |
-| **IPv4 Upstream Gateway** | `192.168.0.5` *(MikroTik)*  |
-| **Block private nets**   | `Décoché`                   |
+| **IPv4 Upstream Gateway** | `192.168.0.1` *(Openwrt)*   |
+| **Block private nets**   | `Décoché`                    |
 
 ### B. Sessions L2TP (`Interfaces > Point-to-Point > Devices`)
 
