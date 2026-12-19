@@ -1,17 +1,25 @@
-# Architecture Multi-WAN L2TP : IP Publique OPNsense derrière MikroTik
+# Architecture Multi-WAN L2TP : IP Publique OPNsense derrière MikroTik (`bridge` unique)
 
 ## 1. Schéma d'Architecture (Mermaid)
 
 ```mermaid
 flowchart TD
-    PHY["Routeur Physique / FAI<br/>Passerelle : 192.168.0.1/24"] --> WAN1["IP Publique 1 : 192.168.0.5<br/>(IP propre au MikroTik)"]
-    PHY --> WAN2["IP Publique 2 : 192.168.0.6<br/>(IP Publique d'OPNsense)"]
-    PHY --> WAN3["IP Publique 3 : 192.168.0.7<br/>(IP Publique Service / VLAN)"]
+    PHY["Routeur Physique / FAI<br/>Passerelle : 192.168.0.1/24"] --- BR
 
-    subgraph MIKROTIK ["MIKROTIK (1 seule interface ether1)"]
-        WAN1
-        WAN2 -- "NAT 1:1 (dstnat <-> srcnat)" --> TRANSIT_MT["Passerelle Interco : 192.168.50.1/30<br/>(sur ether1)"]
-        WAN3 -- "NAT 1:1 (dstnat <-> srcnat)" --> L2TP_MT["Serveur L2TP : 192.168.100.1/30"]
+    subgraph MIKROTIK ["MIKROTIK (Interface unique : bridge)"]
+        BR["Interface : bridge (englobe ether1)"]
+        WAN1["IP Publique 1 : 192.168.0.5/24<br/>(IP propre au MikroTik)"]
+        WAN2["IP Publique 2 : 192.168.0.6/24<br/>(IP Publique d'OPNsense)"]
+        WAN3["IP Publique 3 : 192.168.0.7/24<br/>(IP Publique Service / VLAN)"]
+        TRANSIT_MT["Passerelle Interco : 192.168.50.1/30<br/>(sur bridge)"]
+        L2TP_MT["Serveur L2TP : 192.168.100.1/30"]
+
+        BR --- WAN1
+        BR --- WAN2
+        BR --- WAN3
+        BR --- TRANSIT_MT
+        WAN2 -- "NAT 1:1 (dstnat <-> srcnat)" --> TRANSIT_MT
+        WAN3 -- "NAT 1:1 (dstnat <-> srcnat)" --> L2TP_MT
     end
 
     TRANSIT_MT --- TRANSIT_OPN["OPNsense WAN (192.168.50.2/30)<br/>Consomme l'IP Publique 192.168.0.6"]
@@ -30,24 +38,24 @@ flowchart TD
 | Équipement / Lien     | Interface / Session | Adresse IP / Masque          | Rôle                                                 |
 | :-------------------- | :------------------ | :--------------------------- | :--------------------------------------------------- |
 | **Routeur Physique**  | LAN                 | `192.168.0.1/24`             | Passerelle Internet amont                            |
-| **MikroTik (IP 1)**   | `ether1`            | `192.168.0.5/24`             | IP publique du MikroTik & serveur L2TP               |
-| **MikroTik (IP 2)**   | `ether1`            | `192.168.0.6/24`             | IP publique attribuée à OPNsense (via `192.168.50.2`)|
-| **MikroTik (IP 3)**   | `ether1`            | `192.168.0.7/24`             | IP publique secondaire (via tunnel `192.168.100.2`)  |
-| **Lien Interco**      | `ether1` ↔ `WAN`    | `192.168.50.0/30` (`.1`/`.2`)| Isolé du `192.168.0.0/24` pour porter `192.168.0.6`  |
+| **MikroTik (IP 1)**   | `bridge`            | `192.168.0.5/24`             | IP publique du MikroTik & serveur L2TP               |
+| **MikroTik (IP 2)**   | `bridge`            | `192.168.0.6/24`             | IP publique attribuée à OPNsense (via `192.168.50.2`)|
+| **MikroTik (IP 3)**   | `bridge`            | `192.168.0.7/24`             | IP publique secondaire (via tunnel `192.168.100.2`)  |
+| **Lien Interco**      | `bridge` ↔ `WAN`    | `192.168.50.0/30` (`.1`/`.2`)| Réseau privé sur le `bridge` pour porter `192.168.0.6`|
 | **Session L2TP**      | `opn-wan3`          | `192.168.100.0/30` (`.1`/`.2`)| Tunnel L2TP pour porter `192.168.0.7`                |
 
 ---
 
-## 3. Configuration MikroTik (`ether1` uniquement)
+## 3. Configuration MikroTik (sur `bridge`)
 
 ### A. Déclaration des IP (`IP > Addresses`)
 
 | Address           | Network        | Interface | Commentaire                         |
 | :---------------- | :------------- | :-------- | :---------------------------------- |
-| `192.168.0.5/24`  | `192.168.0.0`  | `ether1`  | IP Publique 1 (MikroTik)            |
-| `192.168.0.6/24`  | `192.168.0.0`  | `ether1`  | IP Publique 2 (OPNsense Principal)  |
-| `192.168.0.7/24`  | `192.168.0.0`  | `ether1`  | IP Publique 3 (Tunnel L2TP)         |
-| `192.168.50.1/30` | `192.168.50.0` | `ether1`  | Passerelle privée vers OPNsense     |
+| `192.168.0.5/24`  | `192.168.0.0`  | `bridge`  | IP Publique 1 (MikroTik)            |
+| `192.168.0.6/24`  | `192.168.0.0`  | `bridge`  | IP Publique 2 (OPNsense Principal)  |
+| `192.168.0.7/24`  | `192.168.0.0`  | `bridge`  | IP Publique 3 (Tunnel L2TP)         |
+| `192.168.50.1/30` | `192.168.50.0` | `bridge`  | Passerelle privée vers OPNsense     |
 
 ### B. Tunnel L2TP (`PPP > Profiles` & `PPP > Secrets`)
 
@@ -83,7 +91,7 @@ flowchart TD
 | :----------------------- | :------------------------------------------ |
 | **IPv4 Configuration**   | `Static IPv4`                               |
 | **IPv4 Address**         | `192.168.50.2/30`                           |
-| **IPv4 Upstream Gateway**| `192.168.50.1` *(MikroTik)*                 |
+| **IPv4 Upstream Gateway**| `192.168.50.1` *(MikroTik sur `bridge`)*    |
 | **Block private nets**   | `Décoché`                                   |
 
 ### B. Client L2TP (`Interfaces > Point-to-Point > Devices`) — *Utilise l'IP Publique `192.168.0.7`*
