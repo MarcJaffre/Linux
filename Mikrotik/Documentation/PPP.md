@@ -117,3 +117,6 @@ flowchart TD
 | :------------------ | :----------------- | :-------- | :----------------- | :------------ | :---------------------------- |
 | `WAN_PUB1` (`l2tp0`)| `WAN_PUB1 address` | `443`     | `192.168.10.50`    | `443`         | **VLAN 10** (via `192.168.0.6`)|
 | `WAN_PUB2` (`l2tp1`)| `WAN_PUB2 address` | `443`     | `192.168.20.50`    | `443`         | **VLAN 20** (via `192.168.0.7`)|
+
+### E. Désactiver reply-to
+Pare-feu > Paramètres > Avancé > Désactiver reply-to
