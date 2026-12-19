@@ -1,10 +1,11 @@
 ## 0. Glossaire des termes de cybersécurité
-## Glossaire des termes de cybersécurité
 
 | Terme / Acronyme        | Signification complète                      | Définition simple                                                                                                                                                 |
 | :---------------------- | :------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **DFIR**                | *Digital Forensics and Incident Response*   | Discipline regroupant l'investigation numérique (recherche de preuves après une attaque) et la réponse à incident (contenir et nettoyer l'attaque).               |
 | **eBPF**                | *Extended Berkeley Packet Filter*           | Technologie moderne du noyau Linux permettant d'exécuter des programmes de surveillance et de sécurité très rapides sans modifier le noyau lui-même.              |
+| **EDR**                 | *Endpoint Detection and Response*           | Solution installée sur les postes et serveurs qui surveille en continu les comportements suspects pour détecter et bloquer les menaces avancées.                |
+| **FIM**                 | *File Integrity Monitoring*                 | Surveillance de l'intégrité des fichiers : mécanisme alertant en temps réel dès qu'un fichier ou dossier critique est créé, modifié ou supprimé.                |
 | **Hardening**           | Durcissement système                        | Ensemble des actions visant à réduire la surface d'attaque d'un système (suppression des services inutiles, restriction des droits, configuration sécurisée).     |
 | **HIDS**                | *Host-based Intrusion Detection System*     | Système de détection d'intrusion installé directement sur une machine (poste ou serveur) pour surveiller ses fichiers, processus et journaux internes.            |
 | **IDS**                 | *Intrusion Detection System*                | Système qui analyse le trafic réseau en temps réel pour détecter une attaque et envoyer une alerte, sans bloquer le flux.                                         |
@@ -12,13 +13,17 @@
 | **IPS**                 | *Intrusion Prevention System*               | Système placé sur le chemin du trafic réseau qui détecte et bloque activement les paquets malveillants en temps réel.                                             |
 | **MAC**                 | *Mandatory Access Control*                  | Contrôle d'accès obligatoire : politique de sécurité stricte où le système (et non l'utilisateur) décide quels processus ont le droit d'accéder à quels fichiers. |
 | **NAT**                 | *Network Address Translation*               | Mécanisme permettant de traduire des adresses IP privées (réseau local) vers une adresse IP publique (Internet).                                                  |
+| **NGFW**                | *Next-Generation Firewall*                  | Pare-feu nouvelle génération capable d'inspecter le contenu applicatif du trafic (au-delà des simples ports IP) pour bloquer les menaces modernes.                |
 | **Rootkit**             | Outil de dissimulation                      | Logiciel malveillant conçu pour cacher la présence d'un pirate ou d'un virus sur un système en prenant le contrôle au niveau le plus profond (noyau).             |
 | **Runtime Security**    | Sécurité à l'exécution                      | Surveillance en temps réel du comportement d'une application ou d'un conteneur pendant qu'il fonctionne, afin de bloquer toute action anormale.                   |
 | **SIEM**                | *Security Information and Event Management* | Plateforme centrale qui collecte, stocke et corrèle les journaux (*logs*) de tous les équipements pour détecter les attaques et générer des alertes.              |
+| **SOAR**                | *Security Orchestration, Automation & Response* | Ensemble d'outils permettant d'automatiser les actions de défense (ex. : blocage d'IP ou isolation d'un poste) dès qu'une alerte est détectée.              |
 | **Threat Hunting**      | Chasse aux menaces                          | Recherche proactive et manuelle de pirates ou de menaces cachées dans le réseau ou les journaux, avant même qu'une alerte automatique ne se déclenche.            |
 | **Threat Intelligence** | Renseignement sur les menaces               | Collecte et analyse d'informations sur les méthodes, outils et infrastructures des cybercriminels afin d'anticiper et bloquer leurs attaques.                     |
 | **VPN**                 | *Virtual Private Network*                   | Réseau privé virtuel créant un tunnel chiffré et sécurisé entre deux appareils ou réseaux à travers Internet.                                                     |
 | **XDR**                 | *Extended Detection and Response*           | Évolution du SIEM/EDR qui croise les données des postes, du réseau et des serveurs pour détecter des attaques complexes et automatiser la réponse.                |
+
+
 
 ### 1. Sécurité Réseau, Pare-feu & IDS/IPS
 
@@ -30,6 +35,7 @@
 | XX   | Snort       | Système historique et gratuit de détection et prévention d'intrusions réseau (IDS/IPS) analysant les paquets en temps réel à l'aide de règles personnalisables.                             |
 | 0X   | Suricata    | Moteur haute performance de détection et prévention d'intrusion réseau (IDS/IPS) analysant le trafic en temps réel selon des règles et signatures.                                          |
 | 0X   | Zeek (Bro)  | Cadre d'analyse de trafic réseau open source et gratuit qui transforme les flux en journaux détaillés (connexions, DNS, HTTP, certificats SSL) pour la chasse aux menaces (Threat Hunting). |
+| 0X   | Zenarmor    | Pare-feu applicatif nouvelle génération (NGFW) s'intégrant à OPNsense pour filtrer le trafic web, bloquer le phishing et inspecter les flux chiffrés.                                        |
 
 ### 2. SIEM, XDR & Réponse à Incident (DFIR)
 
@@ -52,6 +58,7 @@
 
 | ID   | Application | Description                                                                                                                                                                          |
 | :--- | :---------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0X   | AppArmor    | Module de sécurité du noyau Linux (activé par défaut sur Debian) appliquant un contrôle d'accès obligatoire (MAC) via des profils par application.                                      |
 | 01   | Applocker   | Fonctionnalité native Windows permettant de restreindre l'exécution d'applications, scripts et installateurs selon des règles basées sur les chemins, éditeurs ou hachages.          |
 | XX   | Auditd      | Système d'audit natif du noyau Linux, enregistrant les appels système, les accès aux fichiers sensibles et les exécutions de commandes sur Debian.                                   |
 | 02   | Falco       | Outil de détection des menaces en temps réel (runtime security) pour environnements Linux, conteneurs et Kubernetes via l'analyse des appels système.                                |
