@@ -3,6 +3,7 @@
 | 01  | Applocker     |
 | 02  | Falco         |
 | 03  | SeLinux       |
+| 0X  | Suricata      |
 | 04  | SYSMON        |
 | 05  | Tetragon      |
 | 06  | Velociraptor  |
