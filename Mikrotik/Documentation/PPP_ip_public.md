@@ -23,6 +23,22 @@ flowchart TD
     end
 ```
 
+
+```flowchart LR
+    FAI["Internet / FAI<br/>Passerelle : 203.0.113.6"] --- EXT
+
+    subgraph MIKROTIK ["MIKROTIK (Interface : bridge1)"]
+        EXT["IP Externe (WAN)<br/>203.0.113.1/29"]
+        INT["IP Interne (Derrière MikroTik)<br/>192.168.50.1/30"]
+        L2TP["Serveur L2TP<br/>Local IP : 192.168.50.1"]
+        EXT --- INT --- L2TP
+    end
+
+    INT --- OPN_WAN["OPNsense WAN (Transport)<br/>192.168.50.2/30"]
+    L2TP <==>|"Tunnel #1 (Remote: 203.0.113.2)"| OPN_PUB1["OPNsense WAN_PUB1<br/>203.0.113.2"]
+    L2TP <==>|"Tunnel #2 (Remote: 203.0.113.3)"| OPN_PUB2["OPNsense WAN_PUB2<br/>203.0.113.3"]
+```
+
 ---
 
 ## 2. Plan d'Adressage IP
