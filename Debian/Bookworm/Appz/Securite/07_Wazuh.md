@@ -151,3 +151,9 @@ systemctl status wazuh-agent;
 ```
 
 <img width="1577" height="514" alt="image" src="https://github.com/user-attachments/assets/1e7c642b-12b2-46b2-afa1-0b3dc312c216" />
+
+```
+/usr/share/wazuh-indexer/tools/config.yml
+/usr/share/wazuh-indexer/tools/wazuh-certs-tool.sh
+/usr/share/wazuh-indexer/tools/wazuh-passwords-tool.sh
+```
