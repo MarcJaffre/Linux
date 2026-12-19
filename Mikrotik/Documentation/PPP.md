@@ -72,6 +72,8 @@
   * Cocher **Activer l'interface**.
   * Décocher **Bloquer les réseaux privés** et **Bloquer les adresses bogon**.
   * Laisser **Type de configuration IPv4** sur **`Aucun`**.
+  * Cocher **Politique de passerelle dynamique**. (Très important)
+
 * Cliquer sur **Sauvegarder** puis **Appliquer les changements**.
 
 ---
