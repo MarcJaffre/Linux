@@ -3,6 +3,9 @@
 --------------------------------------------------------------------------------------------------------------
 ## I. Serveur
 ### A. Documentation
+
+[Agent](https://documentation.wazuh.com/current/user-manual/reference/ossec-conf/agent.html)
+
 [Basic Configuration](https://documentation.wazuh.com/current/user-manual/capabilities/file-integrity/basic-settings.html)
 
 
