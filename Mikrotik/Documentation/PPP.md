@@ -55,11 +55,16 @@ flowchart TD
 
 ### B. Profil et Utilisateurs L2TP (`PPP > Profiles` & `PPP > Secrets`)
 
-| Menu MikroTik      | Nom                 | Local Address  | Remote Address  | Service | Password      |
-| :----------------- | :------------------ | :------------- | :-------------- | :------ | :------------ |
-| **PPP > Profiles** | `ppp-prof-l2tp-wan` | `192.168.50.1` | `192.168.50.2`  | -       | -             |
-| **PPP > Secrets**  | `opn-wan2`          | *(via profil)* | `192.168.50.2`  | `l2tp`  | `SecretPass2` |
-| **PPP > Secrets**  | `opn-wan3`          | *(via profil)* | `192.168.100.2` | `l2tp`  | `SecretPass3` |
+| Menu MikroTik      | Name                | Local Address  | Remote Address  | DNS Server     |
+| :----------------- | :------------------ | :------------- | :-------------- | :------------- |
+| **PPP > Profiles** | `ppp-prof-l2tp-wan` | `192.168.50.1` | `192.168.50.2`  | `192.168.50.2` | 
+
+
+| Menu MikroTik      | Name                | Password      | Service | Local Address       | Remote Address  |
+| :----------------- | :------------------ | :------------ | :------ | :------------------ | :-------------- |
+| **PPP > Secrets**  | `opn-wan2`          | `SecretPass2` |  `l2tp` | `ppp-prof-l2tp-wan` | `192.168.50.2`  |
+| **PPP > Secrets**  | `opn-wan3`          | `SecretPass3` |  `l2tp` | `ppp-prof-l2tp-wan` | `192.168.100.2` |
+
 
 ### C. Redirections NAT 1:1 (`IP > Firewall > NAT`)
 
