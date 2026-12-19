@@ -1,79 +1,103 @@
-# Architecture Réseau : Routage d'IP Publiques (L2TP) & NAT par VLAN
+# Architecture Multi-WAN L2TP : 1 Session L2TP par IP Publique (MikroTik ↔ OPNsense)
 
 ## 1. Schéma d'Architecture (Mermaid)
 
 ```mermaid
 flowchart TD
-    INET["Internet / FAI<br/>IP Publiques (ex. 203.0.113.10/32)"] --> MT["MIKROTIK<br/>Serveur L2TP (10.10.10.1)<br/>Routage statique (sans NAT)"]
-    PHY["Routeur Physique<br/>192.168.0.1/24"] --- MT
-    PHY --- OPN
+    INET["Internet / FAI"] --> WAN1["WAN 1 : 203.0.113.1<br/>(Admin & Serveur L2TP MikroTik)"]
+    INET --> WAN2["WAN 2 : 203.0.113.2<br/>(IP Publique Client 1)"]
+    INET --> WAN3["WAN 3 : 203.0.113.3<br/>(IP Publique Client 2)"]
 
-    MT <==>|"Tunnel L2TP (UDP 1701)<br/>10.10.10.1 <-> 10.10.10.2"| OPN["OPNSENSE<br/>Client L2TP (10.10.10.2)<br/>VIP + Port Forward / 1:1 NAT"]
+    subgraph MIKROTIK ["MIKROTIK (Serveur L2TP & NAT 1:1)"]
+        WAN1
+        WAN2 -- "dstnat -> 10.10.10.2" --> L2TP1_MT["Tunnel L2TP #1<br/>Local: 10.10.10.1"]
+        WAN3 -- "dstnat -> 10.10.20.2" --> L2TP2_MT["Tunnel L2TP #2<br/>Local: 10.10.20.1"]
+    end
 
-    OPN --> VLAN10["VLAN 10<br/>VM Web (ex. 10.20.10.50)"]
-    OPN --> VLAN20["VLAN 20<br/>VM Applicative (ex. 10.20.20.50)"]
+    L2TP1_MT <==>|"Session L2TP #1 (User: opn-wan2)"| L2TP1_OPN["Interface WAN_PUB1<br/>IP: 10.10.10.2"]
+    L2TP2_MT <==>|"Session L2TP #2 (User: opn-wan3)"| L2TP2_OPN["Interface WAN_PUB2<br/>IP: 10.10.20.2"]
+
+    subgraph OPNSENSE ["OPNSENSE (Client Multi-L2TP & Pare-feu)"]
+        L2TP1_OPN -- "NAT / Port Forward" --> VLAN10["VLAN 10<br/>Machines / VMs Groupe 1"]
+        L2TP2_OPN -- "NAT / Port Forward" --> VLAN20["VLAN 20<br/>Machines / VMs Groupe 2"]
+    end
 ```
 
 ---
 
-## 2. Topologie et Adressage IP
+## 2. Plan d'Adressage IP
 
-| Équipement       | Rôle                          | Réseau / Interface WAN | IP Tunnel L2TP | Cible / Usage                   |
-| :--------------- | :---------------------------- | :--------------------- | :------------- | :------------------------------ |
-| Routeur Physique | Passerelle locale (Labo)      | `192.168.0.1/24`       | -              | Transport local du test L2TP    |
-| MikroTik         | Serveur L2TP & Routeur amont  | `192.168.0.5/24`       | `10.10.10.1`   | Route les IP publiques vers OPN |
-| OPNsense         | Client L2TP, Pare-feu & NAT   | `192.168.0.4/24`       | `10.10.10.2`   | VIP + NAT vers VLAN 10 / VLAN 20|
-
----
-
-## 3. Configuration MikroTik (Routage sans NAT)
-
-### A. Prérequis L2TP & Pare-feu (`IP > Firewall > Filter Rules`)
-
-| Ordre | Rôle                     | Chain     | Src. Address  | Dst. Address      | Protocol   | Dst. Port | Connection NAT State | Action   |
-| :---- | :----------------------- | :-------- | :------------ | :---------------- | :--------- | :-------- | :------------------- | :------- |
-| **1** | Autoriser le tunnel L2TP | `input`   | `192.168.0.4` | -                 | `17 (udp)` | `1701`    | -                    | `accept` |
-| **2** | Autoriser le ping tunnel | `input`   | `10.10.10.2`  | -                 | `1 (icmp)` | -         | -                    | `accept` |
-| **3** | Transit IP publiques     | `forward` | -             | `203.0.113.10/32` | -          | -         | -                    | `accept` |
-
-### B. Routes statiques (`IP > Routes`)
-
-| Dst. Address      | Gateway      | Commentaire                         |
-| :---------------- | :----------- | :---------------------------------- |
-| `203.0.113.10/32` | `10.10.10.2` | Livrer l'IP publique à OPNsense     |
-| `203.0.113.0/29`  | `10.10.10.2` | Exemple pour un bloc complet        |
-
-### C. Nettoyage NAT MikroTik
-* Supprimer les règles `dstnat` et `srcnat` vers `10.10.10.2` pour éviter le double NAT.
+| Équipement / Lien     | Interface / Session | Adresse IP         | Rôle                                       |
+| :-------------------- | :------------------ | :----------------- | :----------------------------------------- |
+| **MikroTik (WAN)**    | `ether1` (WAN 1)    | `203.0.113.1/29`   | IP principale MikroTik & terminaison L2TP  |
+| **MikroTik (WAN)**    | `ether1` (WAN 2)    | `203.0.113.2/29`   | IP publique dédiée au Tunnel L2TP #1       |
+| **MikroTik (WAN)**    | `ether1` (WAN 3)    | `203.0.113.3/29`   | IP publique dédiée au Tunnel L2TP #2       |
+| **Session L2TP #1**   | `opn-wan2`          | `10.10.10.1` ↔ `.2`| Transporte 100% du trafic de `203.0.113.2` |
+| **Session L2TP #2**   | `opn-wan3`          | `10.10.20.1` ↔ `.2`| Transporte 100% du trafic de `203.0.113.3` |
 
 ---
 
-## 4. Configuration OPNsense (VIP, Retour & NAT VLAN)
+## 3. Configuration MikroTik
 
-### A. Virtual IPs (`Interfaces > Virtual IPs > Settings`)
+### A. Déclaration des IP Publiques (`IP > Addresses`)
 
-| Mode       | Interface    | Network / Address | Description         |
-| :--------- | :----------- | :---------------- | :------------------ |
-| `IP Alias` | `TUNNEL_PPP` | `203.0.113.10/32` | IP publique routée  |
+| Address            | Network       | Interface | Commentaire               |
+| :----------------- | :------------ | :-------- | :------------------------ |
+| `203.0.113.1/29`   | `203.0.113.0` | `ether1`  | WAN Principal MikroTik    |
+| `203.0.113.2/29`   | `203.0.113.0` | `ether1`  | WAN Publique -> L2TP #1   |
+| `203.0.113.3/29`   | `203.0.113.0` | `ether1`  | WAN Publique -> L2TP #2   |
 
-### B. Règle de retour (`Firewall > Rules > TUNNEL_PPP`)
+### B. Profils et Utilisateurs L2TP (`PPP > Profiles` & `PPP > Secrets`)
 
-| Action | Interface    | Protocol | Source | Destination | Gateway        | Description                     |
-| :----- | :----------- | :------- | :----- | :---------- | :------------- | :------------------------------ |
-| `Pass` | `TUNNEL_PPP` | `Any`    | `Any`  | `Any`       | `TUNNEL_PPP_GW`| Force le retour dans le tunnel  |
+| Menu MikroTik      | Nom               | Local Address | Remote Address | Service | Password     |
+| :----------------- | :---------------- | :------------ | :------------- | :------ | :----------- |
+| **PPP > Profiles** | `prof-l2tp-wan2`  | `10.10.10.1`  | `10.10.10.2`   | -       | -            |
+| **PPP > Profiles** | `prof-l2tp-wan3`  | `10.10.20.1`  | `10.10.20.2`   | -       | -            |
+| **PPP > Secrets**  | `opn-wan2`        | *(via profil)*| *(via profil)* | `l2tp`  | `SecretPass2`|
+| **PPP > Secrets**  | `opn-wan3`        | *(via profil)*| *(via profil)* | `l2tp`  | `SecretPass3`|
 
-### C. NAT vers VLAN (`Firewall > NAT > Port Forward` ou `One-to-One`)
+### C. Redirection intégrale du trafic WAN vers chaque tunnel (`IP > Firewall > NAT`)
 
-| Interface    | Destination       | Dst. Port | Redirect Target IP | Redirect Port | VLAN cible |
-| :----------- | :---------------- | :-------- | :----------------- | :------------ | :--------- |
-| `TUNNEL_PPP` | `203.0.113.10`    | `443`     | `10.20.10.50`      | `443`         | VLAN 10    |
+> ⚠️ **Important :** Ne pas toucher à `203.0.113.1` pour conserver l'accès au MikroTik et la terminaison L2TP.
+
+| Rôle                               | Chain    | Dst. Address  | Src. Address  | Action    | To Addresses  |
+| :--------------------------------- | :------- | :------------ | :------------ | :-------- | :------------ |
+| Tout trafic WAN 2 → Tunnel L2TP #1 | `dstnat` | `203.0.113.2` | -             | `dst-nat` | `10.10.10.2`  |
+| Tout trafic WAN 3 → Tunnel L2TP #2 | `dstnat` | `203.0.113.3` | -             | `dst-nat` | `10.10.20.2`  |
+| Sortie NAT Tunnel #1 → WAN 2       | `srcnat` | -             | `10.10.10.2`  | `src-nat` | `203.0.113.2` |
+| Sortie NAT Tunnel #2 → WAN 3       | `srcnat` | -             | `10.10.20.2`  | `src-nat` | `203.0.113.3` |
+
+### D. Pare-feu MikroTik (`IP > Firewall > Filter Rules`)
+
+| Ordre | Rôle                         | Chain     | Protocol   | Dst. Port | Connection NAT State | Action   |
+| :---- | :--------------------------- | :-------- | :--------- | :-------- | :------------------- | :------- |
+| **1** | Autoriser connexions L2TP    | `input`   | `17 (udp)` | `1701`    | -                    | `accept` |
+| **2** | Autoriser trafic NAT entrant | `forward` | -          | -         | `dstnat`             | `accept` |
+| **3** | Autoriser trafic sortant OPN | `forward` | -          | -         | `new,established`    | `accept` |
 
 ---
 
-## 5. Commandes de Vérification (RouterOS)
+## 4. Configuration OPNsense (2 Clients L2TP distincts)
 
-```routeros
-/ppp active print
-/ip route print where dst-address~"203.0.113"
-/ping 10.10.10.2
-```
+### A. Création des 2 liens Point-à-Point (`Interfaces > Point-to-Point > Devices`)
+
+| Périphérique | Link Type | Link Interface | Username   | Password      | Gateway (WAN 1 MikroTik) |
+| :----------- | :-------- | :------------- | :--------- | :------------ | :----------------------- |
+| `l2tp0`      | `L2TP`    | `WAN`          | `opn-wan2` | `SecretPass2` | `203.0.113.1`            |
+| `l2tp1`      | `L2TP`    | `WAN`          | `opn-wan3` | `SecretPass3` | `203.0.113.1`            |
+
+### B. Assignation des interfaces (`Interfaces > Assignments`)
+
+| Device  | Nom d'interface | IPv4 Type | IP attribuée | Passerelle créée  | Block private networks |
+| :------ | :-------------- | :-------- | :----------- | :---------------- | :--------------------- |
+| `l2tp0` | `WAN_PUB1`      | `L2TP`    | `10.10.10.2` | `WAN_PUB1_GW`     | `Décoché`              |
+| `l2tp1` | `WAN_PUB2`      | `L2TP`    | `10.10.20.2` | `WAN_PUB2_GW`     | `Décoché`              |
+
+### C. NAT vers vos VLANs (`Firewall > NAT > Port Forward`)
+
+> Chaque interface tunnel agit comme une IP publique indépendante. Vous pouvez rediriger les mêmes ports (ex: `443`) vers des VMs différentes selon l'interface d'arrivée.
+
+| Interface d'arrivée | Protocol | Destination        | Dst. Port | Redirect Target IP | Redirect Port | VLAN de destination |
+| :------------------ | :------- | :----------------- | :-------- | :----------------- | :------------ | :------------------ |
+| `WAN_PUB1`          | `TCP`    | `WAN_PUB1 address` | `443`     | `10.20.10.50`      | `443`         | **VLAN 10** (VM 1)  |
+| `WAN_PUB2`          | `TCP`    | `WAN_PUB2 address` | `443`     | `10.20.20.50`      | `443`         | **VLAN 20** (VM 2)  |
