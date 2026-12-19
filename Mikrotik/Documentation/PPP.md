@@ -31,8 +31,26 @@
    * **Use IPsec :** `no`
 
 4. **Règles Pare-feu (`IP > Firewall > Filter Rules`) :**
-   * *Autoriser le tunnel L2TP :* `Chain: input` | `Protocol: udp` | `Dst. Port: 1701` | `Src. Address: 192.168.0.4` | `Action: accept`
-   * *Autoriser le ping :* `Chain: input` | `Protocol: icmp` | `Src. Address: 10.10.10.2` | `Action: accept`
+   > ⚠️ **Ordre d'exécution :** Les règles sont lues de haut en bas. Ces deux règles doivent impérativement être placées **tout en haut de la liste** (avant toute règle `drop` bloquant le trafic WAN).
+
+   * **Règle 1 : Autoriser l'établissement du tunnel L2TP**
+     * *Rôle :* Permet à OPNsense (`192.168.0.4`) de joindre le service serveur L2TP du MikroTik via son interface WAN.
+     * **Onglet General :**
+       * **Chain :** `input` *(trafic destiné directement au routeur MikroTik)*
+       * **Src. Address :** `192.168.0.4` *(limite l'accès uniquement au WAN d'OPNsense)*
+       * **Protocol :** `17 (udp)` *(protocole de transport utilisé par L2TP)*
+       * **Dst. Port :** `1701` *(port standard du serveur L2TP)*
+     * **Onglet Action :**
+       * **Action :** `accept`
+
+   * **Règle 2 : Autoriser le ping (ICMP) à l'intérieur du tunnel**
+     * *Rôle :* Permet à OPNsense (`10.10.10.2`) de pinger l'interface virtuelle du MikroTik (`10.10.10.1`) une fois le tunnel monté.
+     * **Onglet General :**
+       * **Chain :** `input` *(trafic destiné directement au routeur MikroTik)*
+       * **Src. Address :** `10.10.10.2` *(IP virtuelle attribuée à OPNsense dans le tunnel)*
+       * **Protocol :** `1 (icmp)` *(protocole utilisé pour les requêtes ping)*
+     * **Onglet Action :**
+       * **Action :** `accept`
 
 ---
 
