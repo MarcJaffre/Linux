@@ -119,4 +119,4 @@ flowchart TD
 | `WAN_PUB2` (`l2tp1`)| `WAN_PUB2 address` | `443`     | `192.168.20.50`    | `443`         | **VLAN 20** (via `192.168.0.7`)|
 
 ### E. Désactiver reply-to
-Pare-feu > Paramètres > Avancé > Désactiver reply-to
+Pare-feu > Paramètres > Avancé > Décocher la case
